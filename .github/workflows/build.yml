@@ -1,0 +1,58 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Testar as regras do treino
+        run: npm test
+      - run: npx cap sync android
+      - name: Preparar chave de assinatura
+        id: chave
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > android/app/treino.jks; echo "tem=sim" >> "$GITHUB_OUTPUT"
+          else echo "tem=nao" >> "$GITHUB_OUTPUT"; echo "::warning::Sem o segredo KEYSTORE_B64: o app é compilado só para teste e não é publicado."; fi
+      - name: Compilar
+        working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+          ALVO: ${{ steps.chave.outputs.tem == 'sim' && 'assembleRelease' || 'assembleDebug' }}
+        run: |
+          chmod +x gradlew
+          for t in 1 2 3; do ./gradlew $ALVO --no-daemon && break; [ $t = 3 ] && exit 1; echo "Tentando de novo em 60s"; sleep 60; done
+      - name: Separar o APK
+        if: steps.chave.outputs.tem == 'sim'
+        run: cp android/app/build/outputs/apk/release/app-release.apk Upei.apk
+      - name: Publicar versão
+        if: steps.chave.outputs.tem == 'sim'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Upei 0.1.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Baixe o **Upei.apk** e abra no celular Android para instalar.
+            Link fixo: https://github.com/${{ github.repository }}/releases/latest/download/Upei.apk
+          files: Upei.apk

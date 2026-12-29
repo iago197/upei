@@ -1,0 +1,11 @@
+# Upei
+
+App Android de treino em casa com o peso do corpo. Faz perguntas, monta o treino, mostra cada movimento e se ajusta conforme a pessoa evolui. Funciona sem internet, sem conta e sem anúncios. Os dados ficam só no aparelho.
+
+**Instalar:** https://github.com/iago197/upei/releases/latest/download/Upei.apk
+
+O app não substitui um profissional de saúde ou de educação física.
+
+- `www/`: o app
+- `docs/metodo.md`: regras do treino e de segurança
+- `testes/`: `npm test` (regras) e `python3 testes/telas.py` (telas)

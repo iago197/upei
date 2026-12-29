@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Upei</string>
+    <string name="title_activity_main">Upei</string>
+    <string name="package_name">com.iagoanper.treino</string>
+    <string name="custom_url_scheme">com.iagoanper.treino</string>
+</resources>

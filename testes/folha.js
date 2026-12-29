@@ -1,0 +1,3 @@
+globalThis.FIG=require('../www/js/figura.js');require('../www/js/poses.js');const fs=require('fs');const ids=Object.keys(POSES);
+let o='';const cw=320,ch=262;ids.forEach((id,i)=>{const c=i%6,r=Math.floor(i/6);[[0,0],[1,0]].forEach(([p,s],n)=>{const v=FIG.desenha(id,p,s).replace(/var\(--\w+,(#\w+)\)/g,'$1').replace('<svg ',`<svg x="${c*cw+n*cw/2}" y="${r*150+20}" width="${cw/2-4}" height="120" `);o+=v});o+=`<text x="${c*cw+4}" y="${r*150+15}" font-size="14" font-family="Inter">${id}</text>`});
+fs.writeFileSync('/tmp/folha.svg',`<svg xmlns="http://www.w3.org/2000/svg" width="${6*cw}" height="${Math.ceil(ids.length/6)*150}"><rect width="100%" height="100%" fill="#fff"/>${o}</svg>`);console.log(ids.length,o.includes('NaN'));
