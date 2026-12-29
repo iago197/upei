@@ -348,6 +348,10 @@ Total: 63 exercícios de treino e, abaixo, 9 de mobilidade e equilíbrio.
 - **Força com menos de 30 min:** 2 a 3 exercícios (4.4).
 - **Teste de nível na fase 1:** só etapas sem equipamento; etapas com bancada, cadeira ou mochila são puladas.
 
+**Etiquetas da mobilidade:** MO1 `omb pesc`; MO2 `lom flex joe pun chao`; MO3 `tor`; MO4 `lom`; MO5 `pun joe chao`; MO6 `qua joe chao`; MO7 `omb`; MO8 `lom qua flex chao`; MO9 `equi tor`.
+
+**Liberação médica:** condição, lesão ou tratamento novos apagam a liberação anterior, e o app pergunta de novo.
+
 ### 4.1 Ordem do algoritmo
 
 1. Verificar a triagem. Vermelho ou fora do escopo: parar.

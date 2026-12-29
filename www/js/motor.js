@@ -15,7 +15,7 @@ function triagem(r){ const v=[],a=[],proib=new Set(),bloq={},limReg={}; let max=
   const cond=(r.cond||[]).filter(x=>x!=='nada'); if(cond.length){ if(r.liberado!=='sim')v.push('Condição de saúde sem liberação para treinar em casa'); else a.push('Condição de saúde liberada')}
   if(r.cirurgia==='semalta')v.push('Cirurgia recente sem alta para exercício');
   const dor=r.dor||{},reg=(r.regioes||[]).filter(x=>x!=='nada'); let fortes=0;
-  reg.forEach(k=>{const n=dor[k]||0;if(n>=4){bloq[k]=1;fortes++}else if(n>=1)limReg[k]=2;if(n>=7)v.push('Dor forte: '+REG[k].toLowerCase());if(n>=1)a.push('Dor em '+REG[k].toLowerCase())});
+  reg.forEach(k=>{const n=dor[k]??5;if(n>=4){bloq[k]=1;fortes++}else if(n>=1)limReg[k]=2;if(n>=7)v.push('Dor forte: '+REG[k].toLowerCase());if(n>=1)a.push('Dor em '+REG[k].toLowerCase())});
   if(fortes>=3)v.push('Dor em três ou mais regiões');
   if(reg.length&&(r.lesao||[]).some(x=>x!=='nada'))v.push('Sinal de lesão que precisa de avaliação');
   if(reg.length&&r.tratamento==='em'){ if(r.liberado!=='sim')v.push('Lesão em tratamento sem liberação'); reg.forEach(k=>bloq[k]=1)}
@@ -42,7 +42,7 @@ function semana(r,niveis){ // dia da semana 1=seg..7=dom -> tipo
   const dias=[...(r.dias||[])].sort((a,b)=>a-b),med=med_(niveis),comp=r.modo==='comp',fora=comp?(r.foraDias||[]):[],o={}; let n=0,ult=-9,alt=0;
   const dividido=med>=3&&dias.length>=4&&!comp, maxF=med<3||comp?3:4;
   dias.forEach(d=>{ const ante=d===1?7:d-1, perto=fora.includes(d)||fora.includes(ante);
-    if(perto&&r.foraTipo&&r.foraTipo!=='cardio'){o[d]={tudo:'CORE',sup:'INF',inf:'SUP'}[r.foraTipo]||'CORE';ult=o[d]==='CORE'?ult:d;return}
+    if(perto&&r.foraTipo&&r.foraTipo!=='cardio'){const f={sup:'INF',inf:'SUP'}[r.foraTipo];if(!f||d-ult===1||n>=maxF)o[d]='CORE';else{o[d]=f;n++;ult=d}return}
     if(n>=maxF||(!dividido&&d-ult===1)||(!dividido&&d===7&&o[1]&&'AB'.includes(o[1])))o[d]='LEVE';
     else{o[d]=dividido?(alt%2?'INF':'SUP'):(alt%2?'B':'A');alt++;n++;ult=d}});
   return o}
@@ -51,7 +51,7 @@ const NOME={A:'Corpo todo A',B:'Corpo todo B',SUP:'Parte de cima',INF:'Parte de 
 const VAGAS={A:['JO','EH','PV','QU','CF','PA','CL'],B:['QU','EV','PV','JO','CL','EH','CF'],SUP:['EH','PV','EV','CF','PV','CL','EH'],INF:['JO','QU','JO','QU','PA','CL','CF'],CORE:['CF','CL','QU','CF'],LEVE:[]};
 const SUBS={EH:['PV','CF'],EV:['EH','PV'],PV:['CL','CF'],JO:['QU','CF'],QU:['JO','CF'],PA:['QU','CL'],CF:['CL','QU'],CL:['CF','QU'],CA:[]};
 function escolhe(pad,r,t,E,usados,extra=0){ const nv=(E.nivel[pad]||1)+extra, L=Object.values(EX).filter(e=>e.pad===pad&&!usados.has(e.id)&&!tem(E.evitar,e.id)&&pode(e,r,t,nv));
-  if(!L.length)return null; const pref=E.prefere&&L.find(e=>e.id===E.prefere[pad]); if(pref)return pref; return L.reduce((a,b)=>b.dif>a.dif?b:a)}
+  if(!L.length)return null; const pref=E.prefere&&L.find(e=>e.id===E.prefere[pad]), e=pref||L.reduce((a,b)=>b.dif>a.dif?b:a), x=EX[(E.trocas||{})[e.id]]; if(!x||tem(E.evitar,x.id)||!pode(x,r,t,5))return e; if(!usados.has(x.id))return x; const L2=L.filter(y=>y.id!==e.id); return L2.length?L2.reduce((a,b)=>b.dif>a.dif?b:a):null}
 const dur=(it)=>{const e=EX[it.id],x=e.tipo==='seg'?it.alvo+4:it.alvo*4;return it.series*(x*(e.lado?2:1)+it.desc)};
 function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estado==='vermelho'||t.estado==='fora')return{erro:'bloqueio',t};
   const min=+r.tempo||20,T=TEMPO[min]||TEMPO[20],obj=r.principal||(r.obj||[])[0]||'saude',D=DOSE[obj]||DOSE.saude,ad=adaptando(r,h),us=new Set(),itens=[];
@@ -59,7 +59,7 @@ function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estad
   const [lo,hi]=ad&&obj==='forca'?[8,12]:[D[1],D[2]], desc=min<=20?T[4]:Math.min(D[3],T[4]);
   let max=obj==='forca'&&min<30?3:T[1]; const cond=['peso','gordura','definir','folego'].some(x=>tem(r.obj,x)||obj===x);
   const poe=(e,extra)=>{us.add(e.id);const c=(E.carga||{})[e.id]||{},s=e.tipo==='seg',a=s?Math.min(45,c.alvo||15):Math.min(Math.max(hi,20),Math.max(lo,c.alvo||lo));itens.push({id:e.id,series,alvo:a,topo:s?30:hi,desc,...extra})};
-  if(tipo==='LEVE'){ const cs=Object.values(EX).filter(e=>e.pad==='CA'&&e.tipo==='seg'&&e.dif<=2&&pode(e,r,t,2)),ms=mo(['MO2','MO4','MO3','MO9','MO1','MO6']); const n=Math.max(3,Math.min(8,Math.round((min-3)/2)));
+  if(tipo==='LEVE'){ const cs=Object.values(EX).filter(e=>e.pad==='CA'&&e.tipo==='seg'&&e.dif<=2&&!tem(E.evitar,e.id)&&pode(e,r,t,2)),ms=mo(['MO2','MO4','MO3','MO9','MO1','MO6']); const n=Math.max(3,Math.min(8,Math.round((min-3)/2)));
     const mix=[];for(let i=0;mix.length<n&&i<8;i++){if(cs[i%Math.max(1,cs.length)]&&i<cs.length)mix.push(cs[i]);if(ms[i]&&mix.length<n)mix.push(ms[i])} mix.forEach(e=>itens.push({id:e.id,series:min>=30?2:1,alvo:e.pad==='CA'?60:40,topo:60,desc:20,leve:1}))}
   else{ const V=[...VAGAS[tipo]]; if(r.foco){const F={peito:'EH',costas:'PV',ombros:'EV',abd:'CF',gluteos:'QU',pernas:'JO'}[r.foco];if(F&&V.includes(F)&&!(tipo==='CORE')){V.splice(V.indexOf(F),1);V.unshift(F)}}
     if(r.faixa==='65')itens.push(...mo(['MO9']).map(e=>({id:e.id,series:2,alvo:20,topo:30,desc:20,leve:1})));
@@ -69,7 +69,7 @@ function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estad
     const total=()=>T[0]*60+T[3]*60+itens.reduce((s,i)=>s+dur(i),0);
     while(total()>min*60*1.08&&itens.some(i=>i.series>2))itens.filter(i=>i.series>2).pop().series--;
     while(total()>min*60*1.08&&us.size>3){const i=itens.pop();us.delete(i.id)}
-    if(cond&&(r.obj||[]).length&&min>=20&&!op.leve){const L=Object.values(EX).filter(e=>e.pad==='CA'&&e.tipo==='seg'&&pode(e,r,t,Math.min(5,(E.nivel.CA||1)+1))).sort((a,b)=>b.dif-a.dif)[0];const sobra=min*60*1.08-total();if(L&&sobra>=90)itens.push({id:L.id,series:Math.min(6,Math.floor(sobra/60)),alvo:30,topo:30,desc:30,cond:1})}
+    if(cond&&(r.obj||[]).length&&min>=20&&!op.leve){const L=Object.values(EX).filter(e=>e.pad==='CA'&&e.tipo==='seg'&&!tem(E.evitar,e.id)&&pode(e,r,t,Math.min(5,(E.nivel.CA||1)+1))).sort((a,b)=>b.dif-a.dif)[0];const sobra=min*60*1.08-total();if(L&&sobra>=90)itens.push({id:L.id,series:Math.min(op.menos?2:6,Math.floor(sobra/60)),alvo:30,topo:30,desc:30,cond:1})}
   }
   const pads=new Set(itens.map(i=>EX[i.id].pad)),mao=itens.some(i=>EX[i.id].tags.includes('pun'));
   const aq=[...mo(tipo==='LEVE'?[]:['CA1','CA2']).slice(0,1).map(e=>({id:e.id,alvo:60})),...(tipo==='LEVE'?[]:mo([...(mao?['MO5']:[]),'MO1',...(pads.has('JO')||pads.has('PA')?['MO3']:[]),'MO2','MO4']).slice(0,Math.max(1,T[0]*2-2)).map(e=>({id:e.id,alvo:30})))];
