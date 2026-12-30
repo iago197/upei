@@ -10,7 +10,7 @@ G.PERGUNTAS=[
 {id:'freq',b:'rotina',t:'Quantos treinos você quer fazer por semana?',sub:'O app distribui os dias sozinho. Você pode mudar depois, na aba Treinos.',tipo:'um',num:1,ops:[[1,'1 vez'],[2,'2 vezes'],[3,'3 vezes','Bom ponto de partida'],[4,'4 vezes'],[5,'5 vezes'],[6,'6 vezes','Os dias a mais são leves']]},
 {id:'tempo',b:'rotina',t:'Quanto tempo você tem por treino?',tipo:'um',num:1,ops:[[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1 hora e meia']]},
 {id:'dias',b:'rotina',so:1,t:'Em quais dias quer treinar?',sub:'Deixe pelo menos um dia livre para descansar.',tipo:'dias',valida:v=>!v||!v.length?'Escolha pelo menos um dia.':v.length>6?'Deixe pelo menos um dia livre na semana.':''},
-{id:'equip',b:'casa',t:'O que você tem em casa?',sub:'Dá para treinar sem nada. Se aparecer um exercício com algo que você não tem, é só trocar por outro.',tipo:'varios',ops:[...Object.entries(G.DADOS.EQUIP),['nada','Não tenho nada disso']]},
+{id:'equip',b:'casa',t:'Com o que você vai treinar?',sub:'Escolha uma lista pronta e ajuste os itens. Vale para casa ou academia, e dá para mudar quando quiser.',tipo:'equip',ops:[...Object.entries(G.DADOS.EQUIP),['nada','Não tenho nada disso']]},
 {id:'hora',b:'rotina',t:'Qual é o melhor horário?',tipo:'hora',opc:1},
 {id:'lembrete',b:'rotina',t:'Quer um lembrete?',tipo:'um',se:r=>!!r.hora,ops:[['nao','Não'],['0','Na hora'],['15','15 minutos antes'],['30','30 minutos antes'],['60','1 hora antes']]},
 {id:'verPeso',b:'corpo',t:'Acompanhar o peso faz bem para você?',tipo:'um',ops:[['sim','Sim'],['nao','Prefiro não ver o peso','O app esconde peso e metas']]},
@@ -25,10 +25,10 @@ G.PERGUNTAS=[
 {id:'dor',b:'dor',t:'Quanto dói ao se movimentar?',sub:'0 é sem dor. 10 é a pior dor.',tipo:'dor',se:reg},
 {id:'lesao',b:'dor',t:'Há algum destes sinais?',tipo:'varios',se:reg,ops:[['inchaco','Inchaço grande ou deformidade'],['queda','Queda ou pancada recente'],['dormencia','Formigamento, dormência ou perda de força'],['trava','A articulação trava, falha ou não aguenta apoio'],['noite','Dor que acorda à noite'],['nada','Nenhum']]},
 {id:'tratamento',b:'dor',t:'Já tratou isso com um profissional?',tipo:'um',se:reg,ops:[['alta','Sim, tenho alta'],['em','Estou em tratamento'],['nunca','Nunca avaliei']]},
-{id:'liberado',b:'saude',t:'Nos últimos 12 meses, um profissional de saúde liberou você para fazer exercícios de força em casa, sem restrição?',tipo:'um',se:r=>cond(r)||(reg(r)&&r.tratamento==='em'),ops:[['sim','Sim'],['nao','Não, não sei ou tenho restrição']]},
+{id:'liberado',b:'saude',t:'Nos últimos 12 meses, um profissional de saúde liberou você para fazer exercícios de força, em casa ou na academia, sem restrição?',tipo:'um',se:r=>cond(r)||(reg(r)&&r.tratamento==='em'),ops:[['sim','Sim'],['nao','Não, não sei ou tenho restrição']]},
 {id:'chao',b:'casa',t:'Consegue deitar no chão e levantar sem ajuda?',tipo:'um',ops:[['sim','Sim'],['dif','Com dificuldade'],['nao','Não']]},
-{id:'salto',b:'casa',t:'Pode saltar em casa?',sub:'Pense nos vizinhos, no piso e no que você prefere.',tipo:'um',ops:[['sim','Sim'],['nao','Não']]},
+{id:'salto',b:'casa',t:'Pode saltar onde treina?',sub:'Pense nos vizinhos, no piso e no que você prefere.',tipo:'um',ops:[['sim','Sim'],['nao','Não']]},
 {id:'ativo',b:'exp',t:'Como foram seus últimos 3 meses?',tipo:'um',ops:[['parado','Parado'],['vezes','Treinei às vezes'],['regular','1 a 2 vezes por semana'],['muito','3 ou mais vezes por semana']]},
 {id:'forca',b:'exp',t:'Já fez treino de força?',tipo:'um',ops:[['nunca','Nunca'],['m6','Menos de 6 meses'],['m24','De 6 meses a 2 anos'],['mais','Mais de 2 anos']]}];
-G.BLOCOS={voce:'Você',obj:'Objetivo',rotina:'Rotina',corpo:'Corpo',saude:'Saúde',dor:'Dor e lesões',casa:'Casa',exp:'Experiência'};
+G.BLOCOS={voce:'Você',obj:'Objetivo',rotina:'Rotina',corpo:'Corpo',saude:'Saúde',dor:'Dor e lesões',casa:'Local e equipamentos',exp:'Experiência'};
 })(window);

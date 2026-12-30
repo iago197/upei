@@ -1,7 +1,7 @@
 // Pesitos e evolução do Upalango. Funções puras; cada ganho tem uma chave por dia ou semana, então nunca conta duas vezes.
 (function(G){
 const L=G.LANGO,V={exercicio:2,treino:5,checkin:2,semana:5},MAXSEM=6;
-const novo=()=>({nome:'Upalango',pg:{},sem:{},tem:[],usa:{},visto:0});
+const novo=()=>({nome:'Upalango',med:{},pg:{},sem:{},tem:[],usa:{},visto:0});
 const total=l=>Object.values(l.pg).reduce((a,b)=>a+b,0),saldo=l=>total(l)-l.tem.reduce((a,k)=>a+(L.ITENS[k]?L.ITENS[k][2]:0),0);
 const semanas=l=>Object.keys(l.sem).length;
 const fase=l=>{const s=semanas(l);let i=0;L.FASES.forEach((x,n)=>{if(s>=x.sem)i=n});return i};

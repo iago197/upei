@@ -356,6 +356,17 @@ Total: 63 exercícios de treino e, abaixo, 9 de mobilidade e equilíbrio.
 - **Evolução:** semanas com a meta cumprida, somadas e sem perda: 0, 2, 6, 12 e 24.
 - **Início direto:** a pergunta "Como você está?" saiu a pedido do Iago. Cansaço, dor nova e doença ficam em um link opcional antes do treino. "Não estou bem" continua em todas as telas do treino.
 
+### 4.0c Academia, trocas e fim do treino [J] (versão 0.4)
+
+- **Equipamentos:** cinco listas prontas (academia completa, semicompleta, alguns, caseiros, nenhum) e ajuste item a item. 49 exercícios novos, com pads EL (ombro lateral), BI e TR.
+- **Nível com carga:** com halteres, barra ou máquinas, a dificuldade vem do peso. O limite passa a ser a experiência declarada (no máximo 4), nunca acima da triagem. Quem tem pouca experiência recebe máquinas primeiro; quem tem mais, pesos livres.
+- **Divisão:** academia, 6 meses ou mais de treino e 5 ou 6 dias: empurrar, puxar e pernas.
+- **Carga:** a pessoa anota o peso. Completou o topo das repetições em dois treinos seguidos, no mesmo peso e sem dor: o app sugere subir 1 kg (até 10 kg), 2 kg (até 40 kg) ou cerca de 5%. Ficou difícil em dois treinos: sugere 10% a menos. Pausa de 14 dias: 10% a menos.
+- **Trocas:** três opções no mesmo padrão de movimento, sempre com uma sem equipamento. Passam pela mesma triagem do treino.
+- **Fim do treino:** esforço e dor são perguntados uma vez, no fim, a pedido do Iago. Dor leve ou maior pede o exercício; "Incomodou" ou mais pede a região. O botão "Dor ou mal-estar" continua em todas as telas do treino e retira na hora os exercícios da região.
+- **Registros:** peso, gordura, medidas e fotos são opcionais e somem para quem prefere não ver o peso. Queda de 3% ou mais, acima de 1% por semana, gera aviso para procurar um profissional.
+- **Medalhas:** 12 categorias com 7 materiais e 4 marcos únicos. Nenhuma por peso perdido. Registro conta no máximo uma vez por semana.
+
 ### 4.1 Ordem do algoritmo
 
 1. Verificar a triagem. Vermelho ou fora do escopo: parar.

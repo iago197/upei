@@ -19,7 +19,7 @@ async def main():
         for k,v in r.items():
           if k in h:break
         else: raise Exception('sem resposta: '+h)
-        if fotos and any(x in h for x in['busca','Quantos treinos','tem em casa']):await foto(pg,'perg')
+        if fotos and any(x in h for x in['busca','Quantos treinos','vai treinar']):await foto(pg,'perg')
         if v is None:await pg.click('[data-a=qok]')
         elif isinstance(v,list):
           for x in v:await pg.locator('#app button',has_text=x).first.click()
@@ -33,7 +33,7 @@ async def main():
         else:await pg.locator('#app button.op',has_text=v).first.click()
         if await pg.locator('[data-a=qok]').count() and h==await pg.inner_text('h1'):await pg.click('[data-a=qok]')
       return vistas
-    base={'chamado':('t','Iago'),'faixa':'30 a 44','gênero':'Masculino','grávida':'Não','busca':['Perder peso','Reduzir gordura','Ganhar massa'],'mais importante':'Ganhar massa','região merece':'Abdômen','Quantos treinos':'3 vezes','Quanto tempo':'20 min','tem em casa':['Cadeira','Mochila'],'melhor horário':('t','14:00'),'lembrete':'15 min','peso faz bem':'Sim','altura':('t','178'),'peso atual':('t','85,5'),'meta':('t','70'),'emagreceu':'Não','situações':['Nenhuma'],'condições':['Nenhuma'],'cirurgia':'Não','dor ou tem':['Nenhuma'],'dói ao':('dor',5),'sinais?':['Nenhum'],'tratou':'Sim','liberou':'Sim','deitar':'Sim','saltar':'Não','3 meses':'1 a 2 vezes','treino de força':'De 6 meses'}
+    base={'chamado':('t','Iago'),'faixa':'30 a 44','gênero':'Masculino','grávida':'Não','busca':['Perder peso','Reduzir gordura','Ganhar massa'],'mais importante':'Ganhar massa','região merece':'Abdômen','Quantos treinos':'3 vezes','Quanto tempo':'20 min','vai treinar':['Equipamentos caseiros'],'melhor horário':('t','14:00'),'lembrete':'15 min','peso faz bem':'Sim','altura':('t','178'),'peso atual':('t','85,5'),'meta':('t','70'),'emagreceu':'Não','situações':['Nenhuma'],'condições':['Nenhuma'],'cirurgia':'Não','dor ou tem':['Nenhuma'],'dói ao':('dor',5),'sinais?':['Nenhum'],'tratou':'Sim','liberou':'Sim','deitar':'Sim','saltar':'Não','3 meses':'1 a 2 vezes','treino de força':'De 6 meses'}
     # 1. fluxo completo
     pg=await nova();await foto(pg,'boas');await pg.click('[data-a=comecar]');v=await responde(pg,base,True);assert not any('grávida' in x for x in v),'homem viu gestante';print('perguntas',len(v))
     await foto(pg,'visual');await pg.click('[data-a=tema][data-v=sertao]');await foto(pg,'visual_sertao');await pg.click('[data-a=tema][data-v=painel]');await pg.click('[data-a=boneco][data-v=lango]');await pg.click('[data-a=visualOk]');await pg.click('[data-a=batiza]');await foto(pg,'nivel');await pg.click('[data-a=teste]');await foto(pg,'teste')
@@ -47,6 +47,10 @@ async def main():
       vis=set()
       for k in range(200):
         t=await pg.evaluate("()=>window._t.tela")
+        if t=='fim':
+          if parar=='fim':return False
+          if fotos:await foto(pg,'fim')
+          await pg.click('[data-a=fOk]');continue
         if t!='treino':return True
         d=await pg.evaluate("()=>{const a=window._t.S.atual;return window._t.fila(a.s)[a.i]}")
         if parar and d['k']==parar:return False
@@ -58,7 +62,7 @@ async def main():
             await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
             assert (await pg.evaluate("()=>window._t.S.atual&&window._t.S.atual.i"))!=None
         else:
-          if fotos and 'f' not in vis and await pg.locator('[data-a=esf]').count():vis.add('f');await foto(pg,'descanso');await pg.locator('[data-a=esf]').first.click()
+          if fotos and 'f' not in vis:vis.add('f');await foto(pg,'descanso')
           await pg.click('[data-a=segue]')
       raise Exception('treino não termina')
     i0=await pg.evaluate("()=>window._t.S.atual.i");await pg.clock.fast_forward(90000);assert i0==await pg.evaluate("()=>window._t.S.atual.i"),'começou sozinho'
@@ -74,15 +78,10 @@ async def main():
       pg=await nova(**k);await pg.click('[data-a=comecar]');v=await responde(pg,{**base,**r2});return pg,v
     todos={'Quantos treinos':'6 vezes','Quanto tempo':'30 min'}
     async def abre(pg):
-      await pg.click('[data-a=visualOk]');await pg.click('[data-a=batiza]');await pg.click('[data-a=pular]');await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]');await treina(pg,parar='ex')
-      while (await pg.evaluate("()=>{const a=window._t.S.atual;const d=window._t.fila(a.s)[a.i];return !(d.k=='desc'&&d.x==a.s.itens[d.n].series)}")):
-        k=await pg.evaluate("()=>{const a=window._t.S.atual;return window._t.fila(a.s)[a.i].k}")
-        if k=='desc':await pg.click('[data-a=segue]')
-        elif await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]')
-        else:await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
-    pg,_=await pronto(todos);await abre(pg);await T(pg,'Moderada');await foto(pg,'onde');rg=await pg.locator('[data-a=onde]').first.get_attribute('data-v');await pg.locator('[data-a=onde]').first.click();await foto(pg,'dor');await pg.click('[data-a=segueDor]')
-    await treina(pg);print('dor',rg,await pg.evaluate("()=>[MOTOR.triagem(window._t.S.r).estado,window._t.S.hist.length,window._t.tela]"),pg.erros)
-    pg,_=await pronto(todos);await abre(pg);await T(pg,'Forte');await pg.locator('[data-a=onde]').first.click();print('forte',await pg.evaluate("()=>[MOTOR.triagem(window._t.S.r).estado,window._t.S.atual,window._t.S.hist[0].ok]"));await foto(pg,'bloqueio')
+      await pg.click('[data-a=visualOk]');await pg.click('[data-a=batiza]');await pg.click('[data-a=pular]');await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]');await treina(pg,parar='fim')
+    pg,_=await pronto(todos);await abre(pg);await T(pg,'Moderada');await pg.click('[data-a=fOk]');assert 'qual exercício' in await pg.inner_text('#erro');await pg.locator('[data-a=fQual]').first.click();await pg.click('[data-a=fOk]');assert 'onde' in await pg.inner_text('#erro');await pg.locator('[data-a=fReg]').first.click();await foto(pg,'fim_dor');rg=await pg.locator('[data-a=fReg][aria-pressed=true]').get_attribute('data-v');await pg.click('[data-a=fOk]');await foto(pg,'resumo_dor')
+    print('dor',rg,await pg.evaluate("()=>[MOTOR.triagem(window._t.S.r).estado,window._t.S.hist[0].itens.filter(i=>i.dor==5).length,window._t.tela]"),pg.erros)
+    pg,_=await pronto(todos);await abre(pg);await T(pg,'Forte');await T(pg,'Não sei dizer');await pg.locator('[data-a=fReg]').first.click();await pg.click('[data-a=fOk]');print('forte',await pg.evaluate("()=>[MOTOR.triagem(window._t.S.r).estado,window._t.S.atual,window._t.S.hist[0].ok]"));await foto(pg,'bloqueio')
     await pg.click('[data-a=avaliado]');await pg.click('[data-a=avaliadoS]');print('liberado',await pg.evaluate("()=>MOTOR.triagem(window._t.S.r).estado"),pg.erros)
     pg,_=await pronto(todos);await pg.click('[data-a=visualOk]');await pg.click('[data-a=batiza]');await pg.click('[data-a=pular]');await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]');await pg.click('[data-a=mal]');await foto(pg,'mal');await pg.click('[data-a=mal1]');await foto(pg,'192');print('mal1',await pg.evaluate("()=>MOTOR.triagem(window._t.S.r).estado"),pg.erros)
     # 3. perfis
