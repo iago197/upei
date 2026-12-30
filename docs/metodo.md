@@ -561,3 +561,12 @@ Exemplo real da regra (dificuldade 2; tem cadeira, sofá, toalha e mochila; 3 ×
 4. Quais equipamentos os primeiros usuários têm (mochila, elástico, barra)? Isso define que animações produzir primeiro.
 5. Prefere lançar com todos os exercícios ou com um núcleo menor, com imagens melhores?
 6. Fotos e dados de saúde: somente no aparelho, com senha e cópia manual, ou outra solução? A exigência legal sobre dados de saúde precisa de checagem própria.
+
+## Mudanças da 0.6
+- Teto de 16 séries por grupo muscular na semana (14 para os outros grupos quando há foco).
+- Abdômen entra em algum treino da semana a partir de 15 minutos.
+- Foco: a região abre o treino e ganha um segundo exercício e mais séries. Séries extras só para quem não tem alerta de saúde e tem menos de 65 anos.
+- Para caber no tempo, encurta primeiro o descanso dos exercícios isolados. O tempo que sobra só é preenchido para quem está liberado e adaptado.
+- Força tem descanso próprio: 45 s a 150 s, conforme a duração.
+- Com 3 ou mais treinos por semana, uma falta não derruba a semana.
+- Preços da upastore só podem baixar, porque o saldo é recalculado com o preço atual (testes/precos05.json).

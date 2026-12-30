@@ -12,17 +12,25 @@ G.NATIVO={
   const o=L.reduce((a,b)=>!a||(b._t||0)>(a._t||0)?b:a,null);if(o){ult=o._t||0;const t=JSON.stringify(o);try{localStorage.setItem(CH+'.ant',t)}catch(e){}if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH+'.ant',value:t}).catch(()=>{})}return o},
  gravar(o){ult=o._t=Math.max(Date.now(),ult+1);const t=JSON.stringify(o),nativo=cap()&&pl('Preferences');let ok=true;try{localStorage.setItem(CH,t)}catch(e){ok=false;try{localStorage.removeItem(CH+'.ant');localStorage.setItem(CH,t);ok=true}catch(x){}}
   if(nativo)pl('Preferences').set({key:CH,value:t}).catch(()=>{if(!ok&&this.falhou)this.falhou()});else if(!ok&&this.falhou)this.falhou()},
- async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}},
+ async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}this.semDescanso()},
  async fechar(estado,senha){const sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await chave(senha,sal),new TextEncoder().encode(JSON.stringify(estado)));return JSON.stringify({app:'upei',v:1,sal:b64(sal),iv:b64(iv),dados:b64(d)})},
  async abrir(texto,senha){const j=JSON.parse(texto);if(!j.dados||!j.sal)throw Error('arquivo');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},await chave(senha,un(j.sal)),un(j.dados))))}catch(e){throw Error('senha')}},
  async compartilhar(nome,texto){ if(cap()){const r=await pl('Filesystem').writeFile({path:nome,data:btoa(texto),directory:'CACHE'});await pl('Share').share({title:'Backup do Upei',files:[r.uri]});return}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));a.download=nome;a.click()},
- async lembretes(r,reg){ const L=pl('LocalNotifications');if(!cap()||!L)return'web'; const p=await L.getPending();if(p.notifications.length)await L.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
-   const N=[]; if(r&&r.lembrete&&r.lembrete!=='nao'&&r.hora&&(r.dias||[]).length){const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;
-    r.dias.forEach(d=>{let t=h*60+m-ant,w=d%7+1;if(t<0){t+=1440;w=w===1?7:w-1}N.push({id:100+d,channelId:'treino',title:ant?`Treino daqui a ${ant} minutos`:'Hora do treino',body:'Seu treino de hoje já está pronto.',schedule:{on:{weekday:w,hour:Math.floor(t/60),minute:t%60},allowWhileIdle:true}})})}
-   if(reg){const at=new Date(reg+'T10:00'),ag=new Date();if(at<=ag){at.setFullYear(ag.getFullYear(),ag.getMonth(),ag.getDate());if(at<=ag)at.setDate(at.getDate()+1)}N.push({id:200,channelId:'treino',title:'Hora de registrar',body:'Que tal anotar como está a sua evolução?',schedule:{at,allowWhileIdle:true}})}
-   if(!N.length)return'desligado'; if((await L.requestPermissions()).display!=='granted')return'negado';
+ // um aviso por data, pelas próximas 4 semanas. Refeito ao abrir o app e depois de cada treino, então pula o que já foi feito.
+ // pede = pode mostrar o pedido de permissão do Android
+ async lembretes(r,reg,o={}){ const L=pl('LocalNotifications');if(!cap()||!L)return'web'; const p=await L.getPending(),v=p.notifications.filter(n=>n.id!==300);if(v.length)await L.cancel({notifications:v.map(n=>({id:n.id}))});
+   const N=this.datas(r,reg,o.pula),fim=async()=>(await L.checkPermissions()).display;if(!N.length)return'desligado'; let q=await fim();if(q==='prompt'||(o.pede&&q!=='granted'))q=(await L.requestPermissions()).display;if(q!=='granted')return'negado';
    await L.createChannel({id:'treino',name:'Lembretes',importance:4}); await L.schedule({notifications:N}); return'ok'},
+ datas(r,reg,pula=()=>false,ag=new Date()){const N=[],iso=G.MOTOR.iso;if(r&&r.lembrete&&r.lembrete!=='nao'&&r.hora&&(r.dias||[]).length){const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;
+    for(let i=0;i<=28;i++){const d=new Date(ag.getFullYear(),ag.getMonth(),ag.getDate()+i,h,m);if(!r.dias.includes((d.getDay()+6)%7+1)||pula(iso(d)))continue;const at=new Date(d-ant*6e4);if(at<=ag)continue;N.push({id:100+i,channelId:'treino',title:ant?`Treino daqui a ${ant} minutos`:'Hora do treino',body:'Seu treino de hoje já está pronto.',schedule:{at,allowWhileIdle:true}})}}
+   if(reg){const at=new Date(reg+'T10:00');if(at<=ag){at.setFullYear(ag.getFullYear(),ag.getMonth(),ag.getDate());if(at<=ag)at.setDate(at.getDate()+1)}N.push({id:200,channelId:'treino',title:'Hora de registrar',body:'Que tal anotar como está a sua evolução?',schedule:{at,allowWhileIdle:true}})}
+   return N},
+ // fim do descanso com o app em segundo plano. em = hora de término; sem hora, avisa já
+ async descanso(em,prox){const L=pl('LocalNotifications');if(!cap()||!L)return;try{if((await L.checkPermissions()).display!=='granted')return;await L.createChannel({id:'descanso',name:'Fim do descanso',importance:5});await L.schedule({notifications:[{id:300,channelId:'descanso',title:'Descanso concluído',body:prox?`Agora: ${prox}`:'Vamos para a próxima série.',...(em?{schedule:{at:new Date(em),allowWhileIdle:true}}:{})}]})}catch(e){}},
+ async semDescanso(){const L=pl('LocalNotifications');if(!cap()||!L)return;try{await L.cancel({notifications:[{id:300}]});await L.removeDeliveredNotifications({notifications:[{id:300,title:'',body:''}]})}catch(e){}},
+ async pedeAviso(){const L=pl('LocalNotifications');if(cap()&&L)try{if((await L.checkPermissions()).display==='prompt')await L.requestPermissions()}catch(e){}},
+ ajustes(){try{if(nat())nat().ajustes().catch(()=>{})}catch(e){}},
  // fotos: só na pasta interna do app, nunca na galeria
  async fotoSalva(n,b64){if(cap()){await pl('Filesystem').writeFile({path:'fotos/'+n,data:b64,directory:'DATA',recursive:true});this.fotoTemp()}else await idb('readwrite',s=>s.put(b64,n))},
  async fotoLe(n){return'data:image/jpeg;base64,'+(cap()?(await pl('Filesystem').readFile({path:'fotos/'+n,directory:'DATA'})).data:await idb('readonly',s=>s.get(n)))},

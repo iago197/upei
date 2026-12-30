@@ -58,6 +58,15 @@ const med_=nv=>{const a=['EH','EV','PV','JO','QU','CF','CL'].map(k=>(nv||{})[k]|
 const NOME={A:'Corpo todo A',B:'Corpo todo B',SUP:'Parte de cima',INF:'Parte de baixo',EMP:'Empurrar: peito, ombros e tríceps',PUX:'Puxar: costas e bíceps',PER:'Pernas e abdômen',CORE:'Abdômen e mobilidade',LEVE:'Dia leve'};
 const VAGAS={A:['JO','EH','PH','QU','CF','PA','CL'],B:['QU','EV','PV','JO','CL','EH','CF'],SUP:['EH','PH','EV','CF','PV','CL','EH'],INF:['JO','QU','JO','QU','PA','CL','CF'],CORE:['CF','CL','QU','CF'],LEVE:[],EMP:['EH','EV','EH','EL','TR','TR','CF'],PUX:['PV','PH','PV','BI','PH','BI','CL'],PER:['JO','QU','JO','QU','PA','CF','CL']};
 const VAGG={A:['JO','EH','PH','QU','TR','CF','PA','EL','BI'],B:['QU','EV','PV','JO','BI','CF','EH','PH','TR'],SUP:['EH','PH','EV','PV','EL','BI','TR','EH','PH'],INF:['JO','QU','JO','QU','PA','CF','CL','JO','QU'],EMP:['EH','EV','EH','EL','TR','TR','CF','EH','CL'],PUX:['PV','PH','PV','BI','PH','BI','CL','PV','CF'],PER:['JO','QU','JO','QU','PA','CF','CL','JO','QU']};
+// com poucas vagas, o abdômen entra antes de repetir coxa e glúteo
+const CURTO={B:n=>n<=3?['QU','PV','CF','EV','JO']:n<=5?['QU','EV','PV','CF','JO']:null,A:n=>n===4?['JO','EH','PH','CF','QU']:null,INF:n=>n<=5?['JO','QU','CF','JO','QU']:null,PER:n=>n<=5?['JO','QU','CF','JO','QU']:null,SUP:n=>n===5?['EH','PH','EV','PV','CF','EL']:null};
+// grupo muscular de cada movimento, para o teto semanal de séries
+const GR={EH:'peito',PH:'costas',PV:'costas',EV:'ombros',EL:'ombros',BI:'bíceps',TR:'tríceps',JO:'coxas',QU:'glúteos',PA:'panturrilhas',CF:'abdômen',CL:'abdômen'},MAXG=16;
+const FOCO={peito:['EH'],costas:['PH','PV'],ombros:['EV','EL'],abd:['CF','CL'],gluteos:['QU'],pernas:['JO','PA']},FOCOT={peito:'peito',costas:'costas',ombros:'ombros e braços',abd:'abdômen',gluteos:'glúteos',pernas:'pernas'},ISO=['BI','TR','EL','PA'];
+const nEx=r=>(r.principal||(r.obj||[])[0])==='forca'&&(+r.tempo||20)<30?3:(TEMPO[+r.tempo]||TEMPO[20])[1];
+const vagas=(r,tipo)=>[...((CURTO[tipo]&&CURTO[tipo](nEx(r)))||(comPeso(r)&&VAGG[tipo])||VAGAS[tipo]||[])];
+// quantas séries de cada grupo cabem neste treino sem passar do teto da semana
+function cota(E){const c={},w=semana(E.r,E.nivel);for(const d in w){const bruto=sessao(E,w[d],{cru:1}),g=new Set([...(bruto.itens||[]).filter(i=>!i.leve).map(i=>GR[EX[i.id].pad]).filter(Boolean),...vagas(E.r,w[d]).slice(0,(TEMPO[+E.r.tempo]||TEMPO[20])[1]+2).map(p=>GR[p])]);if(E.r.foco&&!['LEVE','CORE'].includes(w[d]))(FOCO[E.r.foco]||[]).forEach(p=>vagas(E.r,w[d]).includes(p)&&g.add(GR[p]));g.forEach(x=>c[x]=(c[x]||0)+1)}const fg=(FOCO[E.r.foco]||[]).map(p=>GR[p]);for(const g in c)c[g]=Math.max(2,Math.floor((fg.length&&!fg.includes(g)?14:MAXG)/c[g]));return c}
 const PARENTE={PV:['PH','EV','EL'],PH:['PV','EV'],BI:['PH','PV'],TR:['EH','EV'],EL:['EV'],EH:['TR','EV'],EV:['EL','EH'],JO:['QU','PA'],QU:['JO','PA'],PA:['JO','QU'],CF:['CL'],CL:['CF','QU'],CA:['JO']};
 const SUBS={BI:['PH','PV'],TR:['EH'],EL:['EV','PV'],EH:['PV','CF'],EV:['EH','PV'],PV:['PH','CL','CF'],PH:['PV','CL'],JO:['QU','CF'],QU:['JO','CF'],PA:['QU','CL'],CF:['CL','QU'],CL:['CF','QU'],CA:[]};
 function escolhe(pad,r,t,E,usados){ const L=Object.values(EX).filter(e=>e.pad===pad&&!usados.has(e.id)&&!tem(E.evitar,e.id)&&pode(e,r,t,nivelDe(e,E))),melhor=L=>L.reduce((a,b)=>nota(b,E)>nota(a,E)?b:a);
@@ -66,19 +75,33 @@ const dur=(it)=>{const e=EX[it.id],x=e.tipo==='seg'?it.alvo+4:it.alvo*4;return i
 function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estado==='vermelho'||t.estado==='fora')return{erro:'bloqueio',t};
   const min=+r.tempo||20,T=TEMPO[min]||TEMPO[20],obj=r.principal||(r.obj||[])[0]||'saude',D=DOSE[obj]||DOSE.saude,ad=adaptando(r,h),us=new Set(),itens=[];
   const mo=(ids)=>ids.map(i=>EX[i]).filter(e=>pode(e,r,t,5)); let series=Math.min(T[2],D[0]+(min>=90&&D[0]>2?1:0)); if(ad||tipo==='CORE')series=Math.min(series,2); if(op.leve)series=Math.max(1,Math.floor(series/2)); else if(op.menos)series=Math.max(1,series-1);
-  const [lo,hi]=ad&&obj==='forca'?[8,12]:[D[1],D[2]], desc=min<=20?T[4]:Math.min(D[3],T[4]);
+  const [lo,hi]=ad&&obj==='forca'?[8,12]:[D[1],D[2]], desc=obj==='forca'?(min>=45?150:min>=30?120:min>=20?75:45):min<=20?T[4]:Math.min(D[3],T[4]);
   let max=obj==='forca'&&min<30?3:T[1]; const cond=['peso','gordura','definir','folego'].some(x=>tem(r.obj,x)||obj===x);
-  const poe=(e,extra)=>{us.add(e.id);const c=(E.carga||{})[e.id]||{},s=e.tipo==='seg',iso=['BI','TR','EL','PA'].includes(e.pad),l=iso?Math.max(8,lo):lo,h=iso?Math.max(12,hi):hi,a=s?Math.min(45,c.alvo||15):Math.min(e.peso?h:Math.max(h,20),Math.max(l,c.alvo||l));itens.push({id:e.id,series,alvo:a,topo:s?30:h,desc,...extra})};
+  const poe=(e,extra)=>{us.add(e.id);const c=(E.carga||{})[e.id]||{},s=e.tipo==='seg',iso=ISO.includes(e.pad),abd=['CF','CL'].includes(e.pad),l=iso?Math.max(8,lo):lo,h=iso?Math.max(12,hi):hi,a=s?Math.min(45,c.alvo||15):Math.min(e.peso?h:Math.max(h,20),Math.max(l,c.alvo||l));itens.push({id:e.id,series,alvo:a,topo:s?30:h,desc:iso||abd?Math.min(desc,60):desc,...extra})};
   if(tipo==='LEVE'){ const cs=Object.values(EX).filter(e=>e.pad==='CA'&&!e.eq&&e.tipo==='seg'&&e.dif<=2&&!tem(E.evitar,e.id)&&pode(e,r,t,2)),ms=mo(['MO2','MO4','MO3','MO9','MO1','MO6']); const n=Math.max(3,Math.min(8,Math.round((min-3)/2)));
     const mix=[];for(let i=0;mix.length<n&&i<8;i++){if(cs[i%Math.max(1,cs.length)]&&i<cs.length)mix.push(cs[i]);if(ms[i]&&mix.length<n)mix.push(ms[i])} mix.forEach(e=>itens.push({id:e.id,series:min>=30?2:1,alvo:e.pad==='CA'?60:40,topo:60,desc:20,leve:1}))}
-  else{ const V=[...(comPeso(r)&&VAGG[tipo]||VAGAS[tipo])]; if(r.foco){const F={peito:'EH',costas:tipo==='B'?'PV':'PH',ombros:'EV',abd:'CF',gluteos:'QU',pernas:'JO'}[r.foco];if(F&&V.includes(F)&&!(tipo==='CORE')){V.splice(V.indexOf(F),1);V.unshift(F)}}
+  else{ const V=vagas(r,tipo);if(tipo==='A'&&r.foco==='ombros')V.splice(1,0,'EV');const FP=(tipo!=='CORE'&&FOCO[r.foco]||[]).filter(p=>V.includes(p)),cf=op.cru?{}:cota(E),nd=i=>FP.includes(EX[i.id].pad),gs=g=>itens.reduce((x,i)=>x+(!i.leve&&GR[EX[i.id].pad]===g?i.series:0),0);
+    // foco de verdade: a região abre o treino e ganha um segundo exercício direto
+    if(FP.length){V.splice(V.indexOf(FP[0]),1);const q=V.indexOf(FP[1]||FP[0]);if(q>=0)V.splice(q,1);V.unshift(FP[0],FP[1]||FP[0])}
     if(r.faixa==='65')itens.push(...mo(['MO9']).map(e=>({id:e.id,series:2,alvo:20,topo:30,desc:20,leve:1})));
     for(const p of V){ if(us.size>=max)break; let e=escolhe(p,r,t,E,us); if(!e)for(const q of SUBS[p]){e=escolhe(q,r,t,E,us);if(e)break} if(e)poe(e)}
     if(us.size<3&&!(tipo==='CORE'))for(const p of['QU','CF','CL','PV','JO','EH','EV','PA']){let e;while(us.size<3&&(e=escolhe(p,r,t,E,us)))poe(e)}
     if(us.size<(tipo==='CORE'?2:3))return{erro:'poucos',t};
-    const total=()=>T[0]*60+T[3]*60+itens.reduce((s,i)=>s+dur(i),0);
-    while(total()>min*60*1.08&&itens.some(i=>i.series>2))itens.filter(i=>i.series>2).pop().series--;
-    while(total()>min*60*1.08&&us.size>3){const i=itens.pop();us.delete(i.id)}
+    if(op.cru)return{itens};
+    const solto=!op.leve&&!op.menos&&!ad&&t.estado==='verde'&&r.faixa!=='65';
+    if(FP.length&&solto)itens.filter(nd).forEach(i=>i.series++);
+    // teto semanal de séries por grupo
+    for(const g of new Set(Object.values(GR)))while(gs(g)>(cf[g]||MAXG/2)){const L=itens.filter(i=>!i.leve&&GR[EX[i.id].pad]===g),x=L.filter(i=>i.series>2).pop();if(x)x.series--;else if(L.length>1&&us.size>3){const y=L[L.length-1];itens.splice(itens.indexOf(y),1);us.delete(y.id)}else{const z=L.filter(i=>i.series>1).pop();if(!z)break;z.series--}}
+    const total=()=>T[0]*60+T[3]*60+itens.reduce((s,i)=>s+dur(i),0),lim=min*60*1.08,passa=()=>total()>lim;
+    // para caber no tempo: encurta o descanso dos isolados, depois tira séries, depois o exercício mais repetido
+    if(passa())itens.filter(i=>ISO.concat('CF','CL').includes(EX[i.id].pad)).forEach(i=>i.desc=Math.min(i.desc,40));
+    while(passa()&&itens.some(i=>i.series>2)){const L=itens.filter(i=>i.series>2);(L.filter(i=>!nd(i)).pop()||L.pop()).series--}
+    while(passa()&&us.size>3){const L=itens.filter(i=>us.has(i.id)),n=g=>L.filter(i=>GR[EX[i.id].pad]===g).length,y=L.filter(i=>!nd(i)&&n(GR[EX[i.id].pad])>1).pop()||L.filter(i=>!nd(i)&&GR[EX[i.id].pad]!=='abdômen').pop()||L.pop();itens.splice(itens.indexOf(y),1);us.delete(y.id)}
+    // sobrou tempo e a pessoa está liberada: mais séries e exercícios, sem passar do teto
+    if(solto&&tipo!=='CORE'&&min>=30){const falta=()=>total()<min*60*.94,cabe=g=>gs(g)+1<=(cf[g]||MAXG/2)&&!(g==='peito'&&r.foco!=='peito'&&V.some(p=>GR[p]==='costas')&&gs('peito')>=gs('costas'));let mudou=true;
+      const novos=[...V,...V].filter((p,i,a)=>a.indexOf(p)!==i||!itens.some(z=>EX[z.id].pad===p));
+      while(falta()&&mudou){mudou=false;for(const i of itens.filter(i=>!i.leve&&i.series<(nd(i)?5:4)).sort((a,b)=>nd(b)-nd(a))){if(!falta())break;const g=GR[EX[i.id].pad];if(cabe(g)&&total()+dur({...i,series:1})<=lim){i.series++;mudou=true}}
+        for(const p of novos){if(!falta()||us.size>=T[1]+2)break;if(gs(GR[p])+2>(cf[GR[p]]||MAXG/2)||!cabe(GR[p]))continue;const e=escolhe(p,r,t,E,us);if(!e)continue;poe(e);const n=itens[itens.length-1];n.series=2;if(passa()){itens.pop();us.delete(e.id);continue}mudou=true;break}}}
     if(cond&&(r.obj||[]).length&&min>=20&&!op.leve){const L=Object.values(EX).filter(e=>e.pad==='CA'&&!['CA9','CA10'].includes(e.id)&&e.tipo==='seg'&&!tem(E.evitar,e.id)&&pode(e,r,t,Math.min(5,(E.nivel.CA||1)+1))).sort((a,b)=>b.dif-a.dif)[0];const sobra=min*60*1.08-total();if(L&&sobra>=90)itens.push({id:L.id,series:Math.min(op.menos?2:6,Math.floor(sobra/60)),alvo:30,topo:30,desc:30,cond:1})}
   }
   // trocas também valem para aeróbico e dia leve
@@ -87,7 +110,18 @@ function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estad
   const apar=T[0]>=3&&tipo!=='LEVE'?mo(['CA10','CA9']).slice(0,1):[];
   const aq=[...(apar.length?apar.map(e=>({id:e.id,alvo:120})):mo(tipo==='LEVE'?[]:['CA1','CA2']).slice(0,1).map(e=>({id:e.id,alvo:60}))),...(tipo==='LEVE'?[]:mo([...(mao?['MO5']:[]),'MO1',...(pads.has('JO')||pads.has('PA')?['MO3']:[]),'MO2','MO4']).slice(0,Math.max(1,T[0]*2-(apar.length?4:2))).map(e=>({id:e.id,alvo:30})))];
   const fi=mo([...(pads.has('EH')?['MO7']:[]),...(pads.has('JO')?['MO6']:[]),'MO8']).slice(0,Math.max(0,Math.min(3,T[3]*2))).map(e=>({id:e.id,alvo:30}));
-  const s={tipo,nome:NOME[tipo],aq,itens,fi,t}; s.min=Math.max(5,Math.round((aq.concat(fi).reduce((x,i)=>x+i.alvo+5,0)+itens.reduce((x,i)=>x+dur(i),0))/60)); return s}
+  const s={tipo,nome:NOME[tipo],aq,itens,fi,t}; s.pedido=min;s.adapta=ad; s.min=Math.max(5,Math.round((aq.concat(fi).reduce((x,i)=>x+i.alvo+5,0)+itens.reduce((x,i)=>x+dur(i),0))/60)); s.curto=tipo!=='LEVE'&&tipo!=='CORE'&&!op.leve&&!op.menos&&s.min<min*.8; return s}
+// "Seu plano, e por quê": as decisões do app em frases curtas
+function plano(E){const r=E.r,t=triagem(r),L=[],w=Object.values(semana(r,E.nivel)),n=w.filter(x=>x!=='LEVE').length,lv=w.length-n,o=r.principal||(r.obj||[])[0]||'saude',D=DOSE[o]||DOSE.saude,ad=adaptando(r,E.hist||[]),dv=w.some(x=>['EMP','PUX'].includes(x))?'empurrar, puxar e pernas':w.includes('SUP')?'parte de cima e parte de baixo':'corpo todo',p=(a,b)=>L.push({t:a,x:b});
+  p(n===1?'1 treino por semana':`${n} treinos por semana`,`${dv==='corpo todo'?'Cada treino passa pelo corpo todo':`Divididos em ${dv}`}, para cada músculo trabalhar e descansar.${lv?` ${lv===1?'Um dia é leve':`${lv} dias são leves`}, para recuperar.`:''}`);
+  p({massa:'Ganhar massa',forca:'Ganhar força',peso:'Perder peso',gordura:'Reduzir gordura',definir:'Definir o corpo',folego:'Melhorar o fôlego',saude:'Mais saúde e disposição',costas:'Costas e postura',mobil:'Mais mobilidade',aprender:'Aprender movimentos'}[o]||'Seu objetivo',o==='forca'?(ad?'Você começa com 8 a 12 repetições. As mais pesadas vêm depois de 12 treinos.':'Poucas repetições e descanso maior, para levantar mais.'):['peso','gordura','definir','folego'].includes(o)?`De ${D[1]} a ${D[2]} repetições, descansos menores e um aeróbico no fim quando couber.`:`De ${D[1]} a ${D[2]} repetições, parando quando faltarem 2 ou 3.`);
+  if(FOCOT[r.foco]){const g=FOCO[r.foco].map(x=>GR[x]),tem_=[...new Set(w)].some(x=>(sessao(E,x).itens||[]).some(i=>g.includes(GR[EX[i.id].pad])));p('Foco em '+FOCOT[r.foco],!tem_?'Não achei exercício seguro para essa região com o que você tem hoje. Mudar os equipamentos pode ajudar.':ad||t.estado!=='verde'||r.faixa==='65'?'Essa região abre o treino.':'Essa região abre o treino e recebe mais séries, sem deixar o resto de fora.')}
+  (r.regioes||[]).filter(k=>REG[k]).forEach(k=>{const no={pesc:'o pescoço',omb:'o ombro',cot:'o cotovelo',pun:'o punho ou a mão',lom:'a lombar',qua:'o quadril',joe:'o joelho',tor:'o tornozelo ou o pé'}[k];if(t.bloq[k])p('Protegendo '+no,'Tirei os exercícios que exigem essa região.');else if(t.limReg[k])p('Protegendo '+no,'Uso só versões mais fáceis para essa região.')});
+  if((r.cond||[]).some(x=>x!=='nada'))p('Sua condição de saúde','Deixei de fora os exercícios que não combinam com ela e limitei a dificuldade.');
+  if(r.faixa==='65')p('Equilíbrio e segurança','Exercícios de equilíbrio no treino e dificuldade controlada.');
+  if(t.proib.has('imp'))p('Sem saltos',r.salto==='nao'?'Você preferiu treinar sem pular.':'Pelas suas respostas de saúde, o treino fica sem impacto.');if(t.proib.has('chao')&&r.chao&&r.chao!=='sim')p('Nada no chão','Só exercícios em pé, sentados ou apoiados.');
+  if(ad)p('Primeiros 12 treinos','Menos séries, para o corpo se acostumar.');
+  p('Limite por semana',`No máximo ${MAXG} séries para cada músculo. Mais que isso costuma só cansar.`);return L}
 const porque=(it,E)=>{const e=EX[it.id],F={EH:'trabalha peito e tríceps',EV:'fortalece os ombros',PV:'cuida das costas e da postura',PH:'fortalece as costas',JO:'trabalha as coxas',QU:'fortalece glúteos e a parte de trás das coxas',PA:'fortalece as panturrilhas',CF:'fortalece o abdômen',BI:'fortalece o bíceps',TR:'fortalece o tríceps',EL:'fortalece a lateral dos ombros',CL:'dá estabilidade ao tronco',CA:'melhora o fôlego',MO:'melhora a mobilidade'};return (F[e.pad])+(it.leve||e.pad==='MO'?'.':', no seu nível atual.')};
 // ---------- hoje ----------
 function hoje(E,agora=new Date()){ const w=semana(E.r,E.nivel),d0=seg(agora),dn=(new Date(agora).getDay()+6)%7+1,dIso=iso(agora),feitos=(E.hist||[]).filter(x=>x.ok&&x.d>=iso(d0)&&x.d<=iso(+d0+6*DIA+DIA/12));
@@ -125,5 +159,5 @@ function meta(r){ const i=imc(r),m=+r.pesoMeta;if(!m||!i)return{ok:true}; const 
   if(dif>0){ if(im>=30)return{ok:false,msg:'Essa meta fica acima da faixa que o app aceita. Escolha um valor menor.'}; if(dif>5)return{ok:true,msg:`Vamos por etapas. A primeira é chegar a ${String(Math.round(r.peso*1.05*10)/10).replace('.',',')} kg, em pelo menos 26 semanas.`}}
   return{ok:true}}
 function pausa(E,agora=new Date()){const h=(E.hist||[]).filter(x=>x.ok);if(!h.length)return 0;return Math.floor((new Date(iso(agora)+'T12:00')-new Date(h[h.length-1].d+'T12:00'))/DIA)}
-G.MOTOR={tetoVivo,temEq,faltaEq,comPeso,academia,nivelDe,opcoes,maisKg,menosKg,PADRAO,treinos,triagem,teto,pode,semana,sessao,hoje,avaliar,proximo,alvoNovo,trocas,meta,imc,porque,pausa,iso,REG,NOME}; if(typeof module!=='undefined')module.exports=G.MOTOR;
+G.MOTOR={GR,MAXG,FOCO,plano,tetoVivo,temEq,faltaEq,comPeso,academia,nivelDe,opcoes,maisKg,menosKg,PADRAO,treinos,triagem,teto,pode,semana,sessao,hoje,avaliar,proximo,alvoNovo,trocas,meta,imc,porque,pausa,iso,REG,NOME}; if(typeof module!=='undefined')module.exports=G.MOTOR;
 })(typeof window!=='undefined'?window:globalThis);

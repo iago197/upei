@@ -14,8 +14,8 @@ treinos:['Treinos',[
  {v:'previa',s:'.lin[data-t]',t:'Ver e trocar exercícios',x:'Toque em um exercício para ver a animação, o passo a passo e três opções de troca.'},
  {v:'previa',t:'Durante o treino',x:'Os cronômetros só começam quando você toca em Iniciar. Se algo doer ou você passar mal, use "Dor ou mal-estar", no alto da tela.'}]],
 lango:['Upalango',[
- {s:'.palco',t:'Cresce com você',x:'São cinco fases. O Upalango muda quando você cumpre a meta da semana, e nunca volta atrás.'},
- {s:'.lgchips',t:'A loja',x:'Escolha um lugar do corpo e gaste seus pesitos em roupas, cabelos, itens e cenários.'},
+ {s:'.palco',t:'Cresce com você',x:'São cinco fases. O Upalango muda conforme você cumpre as semanas, e nunca volta atrás.'},
+ {s:'.lgchips',t:'A upastore',x:'Gaste seus pesitos em roupas, cabelos, pets, cenários e mais. "Dá para levar" mostra só o que cabe no seu saldo.'},
  {s:'.loja button',t:'Cores e fases',x:'Toque em uma peça para ver as cores. Algumas só abrem nas fases mais altas. Com "Quero este", o Início mostra quanto falta.'}]],
 biblioteca:['Exercícios',[{s:'#app .chips',t:'Todos os exercícios',x:'Filtre por nível, por equipamento ou por silêncio, e toque para ver a animação.'}]],
 perfil:['Perfil',[

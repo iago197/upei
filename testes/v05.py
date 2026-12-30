@@ -23,14 +23,18 @@ async def main():
       await pg.reload();await pg.wait_for_selector('nav');assert not await pg.locator('dialog[open] [data-a=tourSim]').count()
     pg=await novo("{tour:''}");await pg.click('[data-a=tourNao]');await limpa(pg);await pg.click('nav [data-v=perfil]');await pg.click('[data-a=tour][data-v=lango]');await pg.click('[data-t=vai]');await pg.click('[data-t=volta]');await pg.click('[data-t=sai]');assert await S(pg,'window._t.tela')=='perfil'
     # loja
-    pg=await novo(lg="{pg:{a:300},sem:{a:1,b:1},visto:1}");await limpa(pg);await f(pg,'ini');await pg.click('nav [data-v=lango]');await f(pg,'loja');await pg.click('[data-a=slot][data-v=maos]');await pg.evaluate("()=>document.querySelector('.loja').scrollIntoView()");await f(pg,'maos')
+    G={'cabelo':'visual','cabeca':'visual','rosto':'visual','pele':'visual','corpo':'roupa','baixo':'roupa','pes':'roupa','pulso':'roupa','costas':'roupa','maos':'maos','pet':'pet','fundo':'cena','aura':'cena','moldura':'cena','festa':'cena'}
+    async def lugar(pg,s):
+      await pg.click(f'[data-a=grupo][data-v={G[s]}]')
+      if await pg.locator(f'[data-a=slot][data-v={s}]').count():await pg.click(f'[data-a=slot][data-v={s}]')
+    pg=await novo(lg="{pg:{a:300},sem:{a:1,b:1},visto:1,viu:6}");await limpa(pg);await f(pg,'ini');await pg.click('nav [data-v=lango]');await f(pg,'loja');await lugar(pg,'maos');await pg.evaluate("()=>document.querySelector('.loja').scrollIntoView()");await f(pg,'maos')
     await pg.click('[data-a=item][data-v=halter]');await pg.click('[data-a=corP][data-v="halter:azul"]');await f(pg,'cores');a=await S(pg,'PREMIO.saldo(l)');await pg.click('[data-a=compra]');await limpa(pg);assert await S(pg,"l.usa.dir")=='halter:azul'
-    await pg.click('[data-a=item][data-v=halter]');await pg.click('[data-a=corP][data-v="halter"]');await pg.click('[data-a=compra]');await limpa(pg);assert await S(pg,"PREMIO.preco(l,'halter:verde')")==40
+    await pg.click('[data-a=item][data-v=halter]');await pg.click('[data-a=corP][data-v="halter"]');await pg.click('[data-a=compra]');await limpa(pg);assert await S(pg,"PREMIO.preco(l,'halter:verde')")==15
     await pg.click('[data-a=item][data-v=halter]');await pg.click('[data-a=corP][data-v="halter:azul"]');await f(pg,'maoesc');await pg.click('[data-a=mao][data-v="2"]');assert await S(pg,"l.usa.esq===l.usa.dir&&l.usa.dir==='halter:azul'")
-    await pg.click('[data-a=item][data-v=trofeu]');await f(pg,'trancada');assert not await pg.locator('dialog[open] [data-a=compra]').count();await pg.click('[data-a=quer]');await f(pg,'quer');await pg.click('nav [data-v=inicio]');await f(pg,'ini_quer');assert 'Lendário' in await pg.inner_text('.qr')
-    await pg.click('nav [data-v=lango]');await pg.click('[data-a=slot][data-v=pele]');await pg.click('[data-a=item][data-v=p_azul]');await pg.click('[data-a=compra]');await limpa(pg);await f(pg,'pele');assert await pg.evaluate("()=>FIG.C.c")=='#46B1F7';await pg.click('#fases summary');await pg.wait_for_timeout(100);await f(pg,'fases')
+    await pg.click('[data-a=todas]');await pg.click('[data-a=item][data-v=trofeu]');await f(pg,'trancada');assert not await pg.locator('dialog[open] [data-a=compra]').count();await pg.click('[data-a=quer]');await f(pg,'quer');await pg.click('nav [data-v=inicio]');await f(pg,'ini_quer');assert 'Lendário' in await pg.inner_text('.qr')
+    await pg.click('nav [data-v=lango]');await lugar(pg,'pele');await pg.click('[data-a=item][data-v=p_azul]');await pg.click('[data-a=compra]');await limpa(pg);await f(pg,'pele');assert await pg.evaluate("()=>FIG.C.c")=='#46B1F7';await pg.click('#fases summary');await pg.wait_for_timeout(100);await f(pg,'fases')
     await pg.click('[data-a=renomeia]');await pg.click('[data-a=versao][data-v=f]');await f(pg,'versao');await pg.click('[data-a=batiza]');assert 'Esperta' in await pg.inner_text('.lgtop')
-    for s in await S(pg,'Object.keys(LANGO.SLOT)'):await pg.click(f'[data-a=slot][data-v={s}]');await pg.screenshot(path=f'/tmp/w_s_{s}.png',full_page=True)
+    for s in await S(pg,'Object.keys(LANGO.SLOT)'):await lugar(pg,s);await pg.screenshot(path=f'/tmp/w_s_{s}.png',full_page=True)
     # carga em branco avisa uma vez; estreia ganha medalha; resumo mostra o próximo
     pg=await novo("{inicio:'2027-01-06'}");await limpa(pg);await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]');av=0
     for _ in range(200):
