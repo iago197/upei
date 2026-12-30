@@ -8,7 +8,7 @@ async def main():
     await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
     await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:['mochila'],tempo:20,dias:[1,3,5],sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'regular',forca:'m24',chao:'sim',salto:'nao'};for(const k in DADOS.PAD)s.nivel[k]=2;window._t.S=s;window._t.ir('inicio')}")
     await pg.add_style_tag(content='nav button{font-size:15px!important}');await pg.screenshot(path='/tmp/p1.png');print('menu cabe',await pg.evaluate("()=>[...document.querySelectorAll('nav button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=320})"))
-    await pg.click('nav [data-v=treinos]');await pg.screenshot(path='/tmp/p2.png');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=checar]');await pg.get_by_text('Bem',exact=True).click()
+    await pg.click('nav [data-v=treinos]');await pg.screenshot(path='/tmp/p2.png');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
     N=lambda:pg.evaluate("()=>{const n=window.notas;window.notas=0;return n}")
     await N();await pg.clock.fast_forward(60000);print('parado',await N());await pg.click('[data-a=inicia]')
     for _ in range(62):

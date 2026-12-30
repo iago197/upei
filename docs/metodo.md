@@ -348,6 +348,14 @@ Total: 63 exercícios de treino e, abaixo, 9 de mobilidade e equilíbrio.
 - **PH, costas (remada):** padrão próprio, que só existe com equipamento. PH1 fica fora para quem tem hérnia.
 - **Cronômetro:** nenhum exercício por tempo começa sozinho. Bipe nos últimos 10 s e som próprio no fim.
 
+### 4.0b Pesitos e evolução [J] (versão 0.3)
+
+- **Ganhos:** exercício concluído, 2; treino concluído, mais 5; check-in, 2 por dia, inclusive no descanso; meta da semana, 5 por treino da meta.
+- **Limites:** um treino pago por dia e seis por semana, para não premiar excesso. Nada por peso, medidas ou calorias.
+- **Dor e mal-estar:** exercício retirado por dor e treino encerrado por mal-estar pagam igual, para ninguém esconder um sintoma.
+- **Evolução:** semanas com a meta cumprida, somadas e sem perda: 0, 2, 6, 12 e 24.
+- **Início direto:** a pergunta "Como você está?" saiu a pedido do Iago. Cansaço, dor nova e doença ficam em um link opcional antes do treino. "Não estou bem" continua em todas as telas do treino.
+
 ### 4.1 Ordem do algoritmo
 
 1. Verificar a triagem. Vermelho ou fora do escopo: parar.
