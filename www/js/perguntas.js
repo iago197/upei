@@ -1,4 +1,4 @@
-(function(G){ const comp=r=>r.modo==='comp', reg=r=>(r.regioes||[]).some(x=>x!=='nada'), cond=r=>(r.cond||[]).some(x=>x!=='nada'), pes=r=>r.verPeso!=='nao';
+(function(G){ const reg=r=>(r.regioes||[]).some(x=>x!=='nada'), cond=r=>(r.cond||[]).some(x=>x!=='nada'), pes=r=>r.verPeso!=='nao';
 G.PERGUNTAS=[
 {id:'nome',b:'voce',t:'Como quer ser chamado?',tipo:'texto',opc:1},
 {id:'faixa',b:'voce',t:'Qual é a sua faixa etária?',tipo:'um',ops:[['u18','Menos de 18'],['18','18 a 29'],['30','30 a 44'],['45','45 a 64'],['65','65 ou mais']]},
@@ -7,11 +7,10 @@ G.PERGUNTAS=[
 {id:'obj',b:'obj',t:'O que você busca?',sub:'Escolha até três.',tipo:'varios',max:3,ops:[['peso','Perder peso'],['gordura','Reduzir gordura de uma região'],['massa','Ganhar massa muscular'],['forca','Ganhar força'],['definir','Definir o corpo'],['folego','Melhorar o fôlego'],['saude','Ter mais saúde e disposição'],['costas','Fortalecer costas e abdômen'],['mobil','Ganhar mobilidade'],['aprender','Aprender movimentos, como a flexão']],aviso:(v)=>v&&v.includes('gordura')?'Vamos ser sinceros: exercitar uma região fortalece o músculo dali, mas as pesquisas não mostram que isso queime a gordura daquele ponto. Seu plano une corpo todo, movimento e um reforço para a região escolhida.':''},
 {id:'principal',b:'obj',t:'Qual deles é o mais importante?',tipo:'um',se:r=>(r.obj||[]).length>1,ops:r=>G.PERGUNTAS.find(q=>q.id==='obj').ops.filter(o=>r.obj.includes(o[0]))},
 {id:'foco',b:'obj',t:'Alguma região merece mais atenção?',tipo:'um',ops:[['','Corpo todo'],['peito','Peito'],['costas','Costas'],['ombros','Ombros e braços'],['abd','Abdômen'],['gluteos','Glúteos'],['pernas','Pernas']]},
-{id:'modo',b:'rotina',t:'O treino em casa vai ser...',tipo:'um',ops:[['comp','Complementar','Já treino em outro lugar'],['princ','Principal','Só vou treinar em casa']]},
-{id:'foraDias',b:'rotina',t:'Em quais dias você treina fora?',tipo:'dias',se:comp},
-{id:'foraTipo',b:'rotina',t:'O que você costuma treinar fora?',tipo:'um',se:comp,ops:[['tudo','Corpo todo'],['sup','Mais a parte de cima'],['inf','Mais as pernas'],['cardio','Só cardio ou esporte']]},
-{id:'tempo',b:'rotina',t:'Quanto tempo você tem por treino?',sub:r=>comp(r)?'Para complementar, 10 a 20 minutos já funcionam bem.':'Como treino principal, o ideal é de 30 a 60 minutos.',tipo:'um',num:1,ops:[[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1 hora e meia']]},
-{id:'dias',b:'rotina',t:'Em quais dias quer treinar em casa?',sub:r=>comp(r)?'Sugestão: 2 a 3 dias.':'Sugestão: 3 a 4 dias.',tipo:'dias',valida:(v,r)=>!v||!v.length?'Escolha pelo menos um dia.':new Set([...v,...(comp(r)?r.foraDias||[]:[])]).size>6?'Deixe pelo menos um dia livre na semana, contando os treinos de fora.':''},
+{id:'freq',b:'rotina',t:'Quantos treinos você quer fazer por semana?',sub:'O app distribui os dias sozinho. Você pode mudar depois, na aba Treinos.',tipo:'um',num:1,ops:[[1,'1 vez'],[2,'2 vezes'],[3,'3 vezes','Bom ponto de partida'],[4,'4 vezes'],[5,'5 vezes'],[6,'6 vezes','Os dias a mais são leves']]},
+{id:'tempo',b:'rotina',t:'Quanto tempo você tem por treino?',tipo:'um',num:1,ops:[[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1 hora e meia']]},
+{id:'dias',b:'rotina',so:1,t:'Em quais dias quer treinar?',sub:'Deixe pelo menos um dia livre para descansar.',tipo:'dias',valida:v=>!v||!v.length?'Escolha pelo menos um dia.':v.length>6?'Deixe pelo menos um dia livre na semana.':''},
+{id:'equip',b:'casa',t:'O que você tem em casa?',sub:'Dá para treinar sem nada. Se aparecer um exercício com algo que você não tem, é só trocar por outro.',tipo:'varios',ops:[...Object.entries(G.DADOS.EQUIP),['nada','Não tenho nada disso']]},
 {id:'hora',b:'rotina',t:'Qual é o melhor horário?',tipo:'hora',opc:1},
 {id:'lembrete',b:'rotina',t:'Quer um lembrete?',tipo:'um',se:r=>!!r.hora,ops:[['nao','Não'],['0','Na hora'],['15','15 minutos antes'],['30','30 minutos antes'],['60','1 hora antes']]},
 {id:'verPeso',b:'corpo',t:'Acompanhar o peso faz bem para você?',tipo:'um',ops:[['sim','Sim'],['nao','Prefiro não ver o peso','O app esconde peso e metas']]},

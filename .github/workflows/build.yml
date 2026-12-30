@@ -49,8 +49,8 @@ jobs:
         if: steps.chave.outputs.tem == 'sim'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Upei 0.1.${{ github.run_number }}
+          tag_name: v0.2.${{ github.run_number }}
+          name: Upei 0.2.${{ github.run_number }}
           make_latest: true
           body: |
             Baixe o **Upei.apk** e abra no celular Android para instalar.

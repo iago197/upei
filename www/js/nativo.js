@@ -2,7 +2,9 @@
 (function(G){ const CH='treino.estado', cap=()=>G.Capacitor&&G.Capacitor.isNativePlatform&&G.Capacitor.isNativePlatform(), pl=n=>G.Capacitor&&G.Capacitor.Plugins&&G.Capacitor.Plugins[n];
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}, un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function chave(senha,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+let tela_;const nat=()=>cap()?(tela_=tela_||G.Capacitor.registerPlugin('Tela')):null;
 G.NATIVO={
+ cor(hex,claro){try{if(nat())nat().cor({hex,claro}).catch(()=>{})}catch(e){}},
  async ler(){ let t=null;try{t=localStorage.getItem(CH)}catch(e){} if(!t&&cap()&&pl('Preferences'))try{t=(await pl('Preferences').get({key:CH})).value}catch(e){} try{return t?JSON.parse(t):null}catch(e){return null}},
  gravar(o){const t=JSON.stringify(o);try{localStorage.setItem(CH,t)}catch(e){} if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH,value:t}).catch(()=>{})},
  async apagar(){try{localStorage.removeItem(CH)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:CH});await this.lembretes(null)},
@@ -14,7 +16,7 @@ G.NATIVO={
    if(!r||!r.lembrete||r.lembrete==='nao'||!r.hora||!(r.dias||[]).length)return'desligado'; if((await L.requestPermissions()).display!=='granted')return'negado';
    await L.createChannel({id:'treino',name:'Lembrete de treino',importance:4}); const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;
    await L.schedule({notifications:r.dias.map(d=>{let t=h*60+m-ant,w=d%7+1;if(t<0){t+=1440;w=w===1?7:w-1}return{id:100+d,channelId:'treino',title:ant?`Treino daqui a ${ant} minutos`:'Hora do treino',body:'Seu treino de hoje já está pronto.',schedule:{on:{weekday:w,hour:Math.floor(t/60),minute:t%60},allowWhileIdle:true}}})}); return'ok'},
- tela(on){try{if(G.TelaLigada)G.TelaLigada.manter(!!on);else if(navigator.wakeLock){if(on)navigator.wakeLock.request('screen').then(w=>G._wl=w).catch(()=>{});else if(G._wl){G._wl.release();G._wl=null}}}catch(e){}},
+ tela(on){try{if(nat())nat().manter({ligada:!!on}).catch(()=>{});else if(navigator.wakeLock){if(on)navigator.wakeLock.request('screen').then(w=>G._wl=w).catch(()=>{});else if(G._wl){G._wl.release();G._wl=null}}}catch(e){}},
  voltar(fn){const A=pl('App');if(cap()&&A)A.addListener('backButton',fn)}, sair(){const A=pl('App');if(A)A.minimizeApp()}
 }; if(typeof module!=='undefined')module.exports=G.NATIVO;
 })(typeof window!=='undefined'?window:globalThis);

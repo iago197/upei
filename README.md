@@ -7,5 +7,7 @@ App Android de treino em casa com o peso do corpo. Faz perguntas, monta o treino
 O app não substitui um profissional de saúde ou de educação física.
 
 - `www/`: o app
+- `www/js/temas.js`: temas Painel, Fliperama e Sertão
+- `www/fontes/`: fontes com licença livre (OFL)
 - `docs/metodo.md`: regras do treino e de segurança
 - `testes/`: `npm test` (regras) e `python3 testes/telas.py` (telas)

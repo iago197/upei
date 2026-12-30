@@ -1,7 +1,7 @@
 # Regressões da revisão: dor nova, liberação antiga, retorno após 90 dias, encerrar, virada do dia, cronômetro, lembretes.
 import asyncio,datetime,json
 from playwright.async_api import async_playwright
-R="{nome:'Ana',faixa:'30',genero:'m',obj:['peso'],principal:'peso',foco:'',modo:'princ',tempo:20,dias:[1,3,5],hora:'14:00',lembrete:'0',verPeso:'nao',sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'regular',forca:'m24',chao:'sim',salto:'sim'}"
+R="{nome:'Ana',faixa:'30',genero:'m',obj:['peso'],principal:'peso',foco:'',freq:3,equip:['nada'],tempo:20,dias:[1,3,5],hora:'14:00',lembrete:'0',verPeso:'nao',sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'regular',forca:'m24',chao:'sim',salto:'sim'}"
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
@@ -22,14 +22,14 @@ async def main():
     for _ in range(12):
       if await pg.evaluate("()=>window._t.tela")!='perg':break
       await ok(pg)
-    assert 'Olá' in await h(pg),await h(pg);assert await pg.locator('[data-a=ver]').count();print('2 ok')
+    assert 'Olá' in await h(pg),await h(pg);assert await pg.locator('[data-a=abre]').count();print('2 ok')
     # 3 liberação antiga
     pg=await novo("{cond:['pressao'],liberado:'sim'}");assert await est(pg)=='amarelo';await perfil(pg,'cond');await op(pg,'Problema no coração');await ok(pg);assert 'liberou' in await h(pg);await op(pg,'Não, não sei');await ok(pg);assert await est(pg)=='vermelho'
     pg=await novo("{sinais:['ar'],avaliado:Date.now()-9e8,liberado:'sim'}");assert await est(pg)=='amarelo';await perfil(pg,'sinais');await op(pg,'Dor, aperto');await ok(pg);assert await est(pg)=='vermelho';assert (await pg.evaluate("()=>_av.at(-1)"))==0;print('3 ok')
     # 4 trava sem motivo
     pg=await novo("{sinais:['ar'],avaliado:Date.now()-9e8,liberado:'sim'}");await perfil(pg,'cirurgia');await ok(pg);assert await est(pg)=='amarelo';print('4 ok')
     async def inicia(pg):
-      await pg.click('[data-a=ver]');await pg.click('[data-a=checar]');await pg.get_by_text('Bem',exact=True).click()
+      await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=checar]');await pg.get_by_text('Bem',exact=True).click()
       while await pg.locator('[data-a=serie],[data-a=crono]').count()==0:await pg.click('[data-a=tpula]')
     # 6 encerrar, expirar, virada do dia, pular tudo
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');assert await pg.evaluate("()=>{const x=window._t.S.hist[0];return x&&x.ok===false}")
@@ -53,5 +53,27 @@ async def main():
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=serie]');await pg.click('[data-a=dorn][data-v="5"]');assert await pg.locator('[data-a=onde]').count()==8
     pg=await novo();await pg.click('nav [data-v=perfil]');await pg.evaluate("()=>scrollTo(0,400)");await pg.click('[data-a=refazer]');await pg.click('[data-a=qvolta]');assert await h(pg)=='Perfil'
     pg=await novo("{genero:'f',gestante:'sim'}");await perfil(pg,'genero') ;await op(pg,'Masculino');await ok(pg);assert await est(pg)=='verde'
-    pg=await novo();await inicia(pg);await pg.click('[data-a=mal]');await pg.click('[data-a=mal1]');assert (await pg.evaluate("()=>_av.at(-1)"))==0;print('5 e 10 ok');await b.close()
+    pg=await novo();await inicia(pg);await pg.click('[data-a=mal]');await pg.click('[data-a=mal1]');assert (await pg.evaluate("()=>_av.at(-1)"))==0;print('5 e 10 ok');
+    # 0.2: dados da versão anterior continuam valendo
+    pg=await novo(r="{modo:'comp',foraDias:[2],foraTipo:'tudo',dias:[1,5],freq:undefined,equip:undefined}",x="{ap:undefined}");await pg.evaluate("()=>{const s=JSON.parse(localStorage['treino.estado']);delete s.ap;delete s.nivel.PH;localStorage['treino.estado']=JSON.stringify(s)}");await pg.reload();await pg.wait_for_selector('nav');assert await pg.evaluate("()=>{const s=window._t.S;return s.r.freq===2&&!s.r.modo&&s.ap.tema==='painel'&&s.nivel.PH===2}");assert await pg.locator('[data-a=editar][data-v=equip]').count()
+    await pg.click('[data-a=editar][data-v=equip]');await op(pg,'Mochila');await ok(pg);assert 'Olá' in await h(pg);await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();assert await pg.locator('.eqp',has_text='mochila').count()
+    # treino extra ou adiantado conta para o próximo dia do mesmo treino
+    pg=await novo(t=datetime.datetime(2026,12,29,14),x="{hist:[{d:'2026-12-28',ok:true,plano:1,tipo:'A',nome:'A',min:9,itens:[]}],inicio:'2026-12-28'}");await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre][data-v=B]').click();await pg.click('[data-a=checar]');await pg.get_by_text('Bem',exact=True).click();assert await pg.evaluate("()=>window._t.S.atual.plano")==3
+    # pausa longa vale também na aba Treinos
+    pg=await novo(t=datetime.datetime(2026,12,29,14),x="{hist:[{d:'2026-08-03',ok:true,plano:1,tipo:'A',nome:'A',min:9,itens:[]}],inicio:'2026-08-01',triagemEm:'2026-08-01'}");await pg.click('nav [data-v=treinos]');assert 'Bom ter' in await h(pg)
+    # treino em andamento não é apagado por outro; dor exige resposta; pausa continua pausada
+    pg=await novo(t=datetime.datetime(2026,12,28,14));await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=checar]');await pg.get_by_text('Bem',exact=True).click()
+    for _ in range(12):
+        if await pg.locator('[data-a=dorn]').count():break
+        if await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]')
+        elif await pg.locator('[data-a=segue]').count():await pg.click('[data-a=segue]')
+        else:await pg.click('[data-a=tpula]')
+    await pg.click('[data-a=pausa]');await pg.click('[data-a=mal]');await pg.click('dialog [data-a=fechar]');a=await pg.inner_text('#rel');await pg.clock.fast_forward(4000);assert a==await pg.inner_text('#rel')
+    await pg.click('[data-a=dorn][data-v="8"]')
+    for _ in range(3):await pg.keyboard.press('Escape');await pg.wait_for_timeout(80)
+    assert await pg.locator('dialog[open] [data-a=onde]').count()
+    n=await pg.evaluate("()=>window._t.S.atual.feito.flat().length");await pg.reload();await pg.wait_for_selector('nav');await pg.click('nav [data-v=treinos]');assert await pg.locator('[data-a=continuar]').count();await pg.locator('[data-a=abre]').last.click();assert not await pg.locator('[data-a=checar]').count();await pg.click('[data-a=continuar]');assert n==await pg.evaluate("()=>window._t.S.atual.feito.flat().length");await pg.click('[data-a=segue]');await pg.locator('[data-a=onde]').first.click();assert 'avalia' in await h(pg)
+    # rever a frequência sem mudar mantém os dias
+    pg=await novo(r="{dias:[2,4,6]}");await pg.click('nav [data-v=perfil]');await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>d.open=true)");await pg.click('[data-a=editar][data-v=freq]');await ok(pg);assert await pg.evaluate("()=>window._t.S.r.dias.join()")=='2,4,6'
+    print('0.2 ok');await b.close()
 asyncio.run(main())

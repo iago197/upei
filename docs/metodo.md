@@ -340,17 +340,13 @@ Total: 63 exercícios de treino e, abaixo, 9 de mobilidade e equilíbrio.
 
 ## 4. Regras de montagem
 
-### 4.0 Modos: complementar ou principal [J]
+### 4.0 Frequência, dias e equipamentos [J] (versão 0.2)
 
-- **Complementar:** sugere 10 a 20 min, 2 a 3 vezes por semana. Pergunta dias e grupos treinados fora (corpo todo, superiores, inferiores, só cardio). Não repete no mesmo dia nem no seguinte o grupo treinado fora; se foi corpo todo, a sessão é de core leve e mobilidade. Prioriza core, mobilidade e padrões não treinados fora.
-- **Principal:** sugere 30 a 60 min, 3 a 4 vezes por semana; segue 4.2.
-- **Dia livre:** treinos fora + em casa ocupam no máximo 6 dias. Se não couber, reduzir os de casa ou juntá-los a um dia já treinado, em versão leve.
-- **Força com menos de 30 min:** 2 a 3 exercícios (4.4).
-- **Teste de nível na fase 1:** só etapas sem equipamento; etapas com bancada, cadeira ou mochila são puladas.
-
-**Etiquetas da mobilidade:** MO1 `omb pesc`; MO2 `lom flex joe pun chao`; MO3 `tor`; MO4 `lom`; MO5 `pun joe chao`; MO6 `qua joe chao`; MO7 `omb`; MO8 `lom qua flex chao`; MO9 `equi tor`.
-
-**Liberação médica:** condição, lesão ou tratamento novos apagam a liberação anterior, e o app pergunta de novo.
+- **Sem modos.** A pergunta "complementar ou principal" e os dias de treino fora saíram do questionário a pedido do Iago. A pessoa informa só quantos treinos quer por semana e quanto tempo tem. Consequência: o app não sabe o que ela treinou na academia e não evita repetir o mesmo músculo.
+- **Dias por padrão:** 1: seg; 2: seg e qui; 3: seg, qua e sex; 4: seg, qua, sex e sáb; 5: seg, ter, qua, sex e sáb; 6: seg a sáb. No máximo 3 dias são de força, nunca seguidos; os outros são leves. A pessoa muda os dias na aba Treinos.
+- **Equipamentos:** cadeira, degrau, toalha, mochila ou halteres, elástico, barra fixa e barra baixa. Exercício com equipamento só entra no treino se a pessoa marcou que tem, e sempre pode ser trocado.
+- **PH, costas (remada):** padrão próprio, que só existe com equipamento. PH1 fica fora para quem tem hérnia.
+- **Cronômetro:** nenhum exercício por tempo começa sozinho. Bipe nos últimos 10 s e som próprio no fim.
 
 ### 4.1 Ordem do algoritmo
 
