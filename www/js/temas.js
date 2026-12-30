@@ -7,9 +7,9 @@ fliper:{n:'Fliperama',d:'Videogame: cada treino é uma fase',bg:'#160C33',cx:'#2
 sertao:{n:'Sertão',d:'Terra quente e sombra. Escurece à noite',bg:'#FFEBD2',cx:'#FFF8EE',tx:'#3A1A10',sb:'#7A4A38',ln:'#E3BC93',pr:'#B5361A',prt:'#FFFFFF',lk:'#A32E14',prs:'#FBD6A8',av:'#FFE3A0',cena:'#FBDDB8',chao:'#E9B98A',par:'#D49B66',obj:'#9A6A48',moch:'#0B6E6D',ela:'#0B6E6D',toa:'#FFF8EE',bar:'#5E2A18',per:'#8E1230',pers:'#FAD0CC',r1:'16px',r2:'22px',fd:'"Bricolage Grotesque Variable"',fw:800,ft:'"Bricolage Grotesque Variable"',esc:0,b:['#F0C9A4','#C98C62','#5E2A18'],m1:'#C1280F',m2:'#0B8C8A',
  noite:{bg:'#24120B',cx:'#351D13',tx:'#FFEBD2',sb:'#DDB99F',ln:'#5E3A28',pr:'#FFC43D',prt:'#3A1A10',lk:'#FFC43D',prs:'#4E2A19',av:'#4F3A14',cena:'#2E1810',chao:'#4A2A1B',par:'#6E4630',obj:'#8A5E42',bar:'#DDB99F',ela:'#38B8B5',moch:'#1E8F8C',per:'#FFA294',pers:'#52201B',esc:1,b:['#D9A67E','#A87450','#24120B'],m1:'#FF5A36',m2:'#38C6C2'}}};
 const LANGO={c:'#36C98F',l:'#1B8E63',ln:'#0B3D2A'};
-function aplica(ap={}){ let t={...(T[ap.tema]||T.painel)};if(t.cores)t={...t,...(t.cores[ap.cor]||t.cores.vermelho)};if(t.noite&&matchMedia('(prefers-color-scheme:dark)').matches)t={...t,...t.noite};
+function aplica(ap={},pele){ let t={...(T[ap.tema]||T.painel)};if(t.cores)t={...t,...(t.cores[ap.cor]||t.cores.vermelho)};if(t.noite&&matchMedia('(prefers-color-scheme:dark)').matches)t={...t,...t.noite};
   const s=document.documentElement.style;for(const k of['bg','cx','tx','sb','ln','pr','prt','lk','prs','av','cena','chao','par','obj','moch','ela','toa','bar','per','pers','r1','r2','fd','fw','ft'])s.setProperty('--'+k,t[k]);s.colorScheme=t.esc?'dark':'light';
-  const L=ap.boneco==='lango';Object.assign(G.FIG.C,L?LANGO:{c:t.b[0],l:t.b[1],ln:t.b[2]},{lango:L,m1:t.m1,m2:t.m2});
+  const L=ap.boneco==='lango';Object.assign(G.FIG.C,L?(G.LANGO&&pele?(K=>({c:K.a,l:K.e,ln:K.n,crista:K.c,claro:K.l}))(G.LANGO.pele(pele)):{...LANGO,crista:'#FF5C7A',claro:'#DDFBEA'}):{c:t.b[0],l:t.b[1],ln:t.b[2]},{lango:L,m1:t.m1,m2:t.m2});
   if(G.NATIVO)G.NATIVO.cor(t.bg,!t.esc); return t}
 G.TEMAS={T,aplica,LANGO}; if(typeof module!=='undefined')module.exports=G.TEMAS;
 })(typeof window!=='undefined'?window:globalThis);

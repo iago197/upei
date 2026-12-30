@@ -93,14 +93,16 @@ const porque=(it,E)=>{const e=EX[it.id],F={EH:'trabalha peito e tríceps',EV:'fo
 function hoje(E,agora=new Date()){ const w=semana(E.r,E.nivel),d0=seg(agora),dn=(new Date(agora).getDay()+6)%7+1,dIso=iso(agora),feitos=(E.hist||[]).filter(x=>x.ok&&x.d>=iso(d0)&&x.d<=iso(+d0+6*DIA+DIA/12));
   const feitoHoje=feitos.some(x=>x.d===dIso),fim=feitos.filter(x=>x.plano).map(x=>x.plano),dias=Object.keys(w).map(Number).sort((a,b)=>a-b);
   // o que falta nunca passa da meta, mesmo se os dias mudarem no meio da semana
-  const falta=dias.filter(d=>!fim.includes(d)),livres=[...falta.filter(d=>d>=dn),...falta.filter(d=>d<dn)].slice(0,Math.max(0,dias.length-fim.length)),pend=falta.filter(d=>livres.includes(d)), atras=pend.filter(d=>d<dn&&(!E.inicio||iso(+d0+(d-1)*DIA)>=E.inicio)), out={w,dn,feitos:fim.length,meta:dias.length,feitoHoje,livres};
-  if(!feitoHoje){ if(pend.includes(dn))out.dia=dn; else if(atras.length)out.dia=atras[0],out.atrasado=true } if(out.dia)out.tipo=w[out.dia];
-  out.prox=pend.find(d=>d>dn)||null; return out}
+  const falta=dias.filter(d=>!fim.includes(d)),ini=[E.inicio,E.volta].filter(x=>x&&x>=iso(d0)&&x<=dIso).sort().pop(),meta=ini?Math.max(1,dias.filter(d=>iso(+d0+(d-1)*DIA)>=ini).length):dias.length,antes=d=>+(!!ini&&iso(+d0+(d-1)*DIA)<ini),vale=d=>feitoHoje?d>dn:d>=dn,livres=[...falta.filter(vale),...falta.filter(d=>!vale(d)).sort((a,b)=>antes(a)-antes(b)||a-b)].slice(0,Math.max(0,meta-fim.length)),pend=falta.filter(d=>livres.includes(d)), atras=pend.filter(d=>d<dn&&iso(+d0+(d-1)*DIA)>=(ini||E.inicio||'')), out={w,dn,feitos:fim.length,meta,curta:!!ini&&meta<dias.length,feitoHoje,livres};
+  if(!feitoHoje){ if(pend.includes(dn))out.dia=dn; else if(atras.length)out.dia=atras[0],out.atrasado=true; else if(ini&&pend.length&&!pend.some(d=>d>dn))out.dia=livres[0] } if(out.dia)out.tipo=w[out.dia];
+  out.prox=pend.find(d=>d>dn)||null; out.depois=out.prox||(fim.length>=meta?dias[0]:dias.find(d=>d>dn)||(dn<7?dn+1:dias[0])); return out}
 // ---------- progressão ----------
 function avaliar(E,id){ const L=[];for(const s of(E.hist||[]))for(const i of(s.itens||[]))if(i.id===id&&!i.leve)L.unshift(i); const[a,b]=L; if(!a)return'manter'; if((a.dor||0)>=3)return'trocar';
   const ok=i=>i&&i.feito.length>=i.series&&i.feito.every(x=>x>=i.topo)&&i.esf!=='dificil'&&(i.dor||0)<=1, ruim=i=>i&&(i.esf==='dificil'||i.feito.filter(x=>x<i.piso).length>=2);
   if(ok(a)&&ok(b)&&(a.kg||0)===(b.kg||0))return'subir'; if(ruim(a)&&ruim(b))return'descer'; return'manter'}
-function proximo(E,id,dir){ const e=EX[id],t=triagem(E.r),L=Object.values(EX).filter(x=>x.pad===e.pad&&!x.peso&&(dir>0?x.dif>e.dif:x.dif<e.dif)&&pode(x,E.r,t,5)); if(!L.length)return null; return L.reduce((a,b)=>dir>0?(b.dif<a.dif?b:a):(b.dif>a.dif?b:a))}
+// quem está parado ou começou agora só passa do nível 2 depois de 12 treinos; a cada 36, o teto sobe um nível
+const tetoVivo=E=>{const n=(E.hist||[]).filter(x=>x.ok&&x.tipo!=='LEVE').length,b={nunca:2,m6:3,m24:4,mais:5}[E.r.forca]||2;return Math.min(5,(n<12?teto(E.r):b)+Math.floor(n/36))};
+function proximo(E,id,dir){ const e=EX[id],t=triagem(E.r),L=Object.values(EX).filter(x=>x.pad===e.pad&&!x.peso&&(dir>0?x.dif===e.dif+1&&x.dif<=tetoVivo(E):x.dif<e.dif)&&pode(x,E.r,t,5)); if(!L.length)return null; return L.reduce((a,b)=>dir>0?(b.dif<a.dif?b:a):(b.dif>a.dif?b:a))}
 function alvoNovo(i){ const s=EX[i.id].tipo==='seg',m=i.feito.length?Math.min(...i.feito):i.alvo; if(i.esf==='dificil')return Math.max(s?10:4,Math.min(i.alvo,m)); return Math.min(s?45:EX[i.id].peso?Math.max(i.topo,i.alvo):20,Math.max(i.alvo,m+(m>=i.alvo?(s?5:1):0)))}
 function trocas(E,id){ const e=EX[id],t=triagem(E.r);return Object.values(EX).filter(x=>x.pad===e.pad&&x.id!==id&&pode(x,E.r,t,nivelDe(x,E)+1)).sort((a,b)=>a.dif-b.dif).map(x=>({e:x,acima:x.dif>nivelDe(x,E)}))}
 // três sugestões: uma sem equipamento e duas com equipamentos diferentes; primeiro o que a pessoa tem
@@ -115,7 +117,7 @@ function opcoes(E,id,fora=[]){ const e=EX[id],t=triagem(E.r),out=[],tudo={...E.r
   for(const x of[...mesmo.filter(x=>temEq(x,E.r)),...mesmo,...irmaos]){if(out.length>=3)break;poe(x)}
   return out}
 // próxima carga: passos pequenos
-const maisKg=k=>!k?0:k<10?k+1:k<40?k+2:Math.max(k+2.5,Math.round(k*1.05/2.5)*2.5), menosKg=k=>!k?0:Math.max(1,k<20?Math.round(k*.9):Math.floor(k*.9/2.5)*2.5);
+const maisKg=k=>!k?0:k<10?k+1:k<40?k+2:Math.max(k+2.5,Math.round(k*1.05/2.5)*2.5), menosKg=k=>!k?0:k<=1?k/2:k<=5?k-.5*Math.ceil(k*.2):Math.max(1,k<20?Math.min(k-1,Math.round(k*.9)):Math.floor(k*.9/2.5)*2.5);
 // ---------- meta de peso ----------
 function meta(r){ const i=imc(r),m=+r.pesoMeta;if(!m||!i)return{ok:true}; const h=(r.altura/100)**2,im=m/h,dif=(m-r.peso)/r.peso*100;
   if(dif<0){ if(i<18.5)return{ok:false,msg:'Seu peso já está abaixo da faixa usual. Converse com um profissional antes de pensar em perder.'}; if(r.faixa==='65')return{ok:false,msg:'A partir dos 65 anos, a meta de perda de peso deve ser feita com um profissional. O treino segue normalmente.'}; if(im<18.5)return{ok:false,msg:`Essa meta fica abaixo da faixa usual para a sua altura. O mínimo aceito é ${Math.ceil(18.5*h)} kg.`};
@@ -123,5 +125,5 @@ function meta(r){ const i=imc(r),m=+r.pesoMeta;if(!m||!i)return{ok:true}; const 
   if(dif>0){ if(im>=30)return{ok:false,msg:'Essa meta fica acima da faixa que o app aceita. Escolha um valor menor.'}; if(dif>5)return{ok:true,msg:`Vamos por etapas. A primeira é chegar a ${String(Math.round(r.peso*1.05*10)/10).replace('.',',')} kg, em pelo menos 26 semanas.`}}
   return{ok:true}}
 function pausa(E,agora=new Date()){const h=(E.hist||[]).filter(x=>x.ok);if(!h.length)return 0;return Math.floor((new Date(iso(agora)+'T12:00')-new Date(h[h.length-1].d+'T12:00'))/DIA)}
-G.MOTOR={temEq,faltaEq,comPeso,academia,nivelDe,opcoes,maisKg,menosKg,PADRAO,treinos,triagem,teto,pode,semana,sessao,hoje,avaliar,proximo,alvoNovo,trocas,meta,imc,porque,pausa,iso,REG,NOME}; if(typeof module!=='undefined')module.exports=G.MOTOR;
+G.MOTOR={tetoVivo,temEq,faltaEq,comPeso,academia,nivelDe,opcoes,maisKg,menosKg,PADRAO,treinos,triagem,teto,pode,semana,sessao,hoje,avaliar,proximo,alvoNovo,trocas,meta,imc,porque,pausa,iso,REG,NOME}; if(typeof module!=='undefined')module.exports=G.MOTOR;
 })(typeof window!=='undefined'?window:globalThis);

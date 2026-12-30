@@ -8,7 +8,7 @@ async def main():
     async def novo(r='{}',x='{}',t=datetime.datetime(2026,12,28,14)):
       c=await b.new_context(viewport={'width':390,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{window._av=[];NATIVO.lembretes=async r=>{_av.push(r?1:0)}}")
-      await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.r={..."+R+",..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=2;Object.assign(s,"+x+");window._t.S=s;window._t.ir('inicio')}");return pg
+      await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.inicio=s.triagemEm='2026-12-20';s.r={..."+R+",..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=2;Object.assign(s,"+x+");window._t.S=s;window._t.ir('inicio')}");return pg
     est=lambda pg:pg.evaluate("()=>MOTOR.triagem(window._t.S.r).estado")
     async def perfil(pg,q):await pg.click('nav [data-v=perfil]');await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>d.open=true)");await pg.click(f'[data-a=editar][data-v={q}]')
     op=lambda pg,t:pg.locator('#app .op',has_text=t).first.click()
@@ -33,7 +33,7 @@ async def main():
       while await pg.locator('[data-a=serie],[data-a=crono]').count()==0:await pg.click('[data-a=tpula]')
     # 6 encerrar, expirar, virada do dia, pular tudo
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');await pg.click('[data-a=fOk]');assert await pg.evaluate("()=>{const x=window._t.S.hist[0];return x&&x.ok===false}")
-    pg=await novo();await inicia(pg);await pg.click('[data-a=serie]')
+    pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
     for _ in range(90):
       if await pg.evaluate("()=>window._t.tela")=='fim':await pg.click('[data-a=fOk]')
       if await pg.evaluate("()=>window._t.tela")!='treino':break
@@ -67,7 +67,7 @@ async def main():
     pg=await novo(t=datetime.datetime(2026,12,28,14));await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
     for _ in range(12):
         if await pg.locator('[data-a=pausa]').count() and await pg.locator('[data-a=segue]').count():break
-        if await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]')
+        if await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
         else:await pg.click('[data-a=tpula]')
     await pg.click('[data-a=pausa]');await pg.click('[data-a=mal]');await pg.click('dialog [data-a=fechar]');a=await pg.inner_text('#rel');await pg.clock.fast_forward(4000);assert a==await pg.inner_text('#rel')
     n=await pg.evaluate("()=>window._t.S.atual.feito.flat().length");await pg.reload();await pg.wait_for_selector('nav');await pg.click('nav [data-v=treinos]');assert await pg.locator('[data-a=continuar]').count();await pg.locator('[data-a=abre]').last.click();assert not await pg.locator('[data-a=treinar]').count();await pg.click('[data-a=continuar]');assert n==await pg.evaluate("()=>window._t.S.atual.feito.flat().length")

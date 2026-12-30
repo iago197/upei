@@ -2,13 +2,17 @@
 (function(G){ const CH='treino.estado', cap=()=>G.Capacitor&&G.Capacitor.isNativePlatform&&G.Capacitor.isNativePlatform(), pl=n=>G.Capacitor&&G.Capacitor.Plugins&&G.Capacitor.Plugins[n];
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}, un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function chave(senha,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-let tela_;const nat=()=>cap()?(tela_=tela_||G.Capacitor.registerPlugin('Tela')):null;
+let ult=0;let tela_;const nat=()=>cap()?(tela_=tela_||G.Capacitor.registerPlugin('Tela')):null;
 const idb=(m,f)=>new Promise((ok,er)=>{const o=indexedDB.open('upei',1);o.onupgradeneeded=()=>o.result.createObjectStore('fotos');o.onerror=()=>er(o.error);o.onsuccess=()=>{const t=o.result.transaction('fotos',m),q=f(t.objectStore('fotos'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>er(t.error)}});
 G.NATIVO={
  cor(hex,claro){try{if(nat())nat().cor({hex,claro}).catch(()=>{})}catch(e){}},
- async ler(){ let t=null;try{t=localStorage.getItem(CH)}catch(e){} if(!t&&cap()&&pl('Preferences'))try{t=(await pl('Preferences').get({key:CH})).value}catch(e){} try{return t?JSON.parse(t):null}catch(e){return null}},
- gravar(o){const t=JSON.stringify(o);try{localStorage.setItem(CH,t)}catch(e){} if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH,value:t}).catch(()=>{})},
- async apagar(){try{localStorage.removeItem(CH)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:CH});await this.fotosTodas();await this.lembretes(null)},
+ // três cópias: a atual, a da abertura anterior e a nativa. Vale a íntegra mais recente.
+ async ler(){const L=[],le=t=>{try{const o=t&&JSON.parse(t);if(o&&typeof o==='object'&&o.r&&Array.isArray(o.hist))L.push(o)}catch(e){}};for(const k of[CH,CH+'.ant'])try{le(localStorage.getItem(k))}catch(e){}
+  if(cap()&&pl('Preferences'))for(const k of[CH,CH+'.ant'])try{le((await pl('Preferences').get({key:k})).value)}catch(e){}
+  const o=L.reduce((a,b)=>!a||(b._t||0)>(a._t||0)?b:a,null);if(o){ult=o._t||0;const t=JSON.stringify(o);try{localStorage.setItem(CH+'.ant',t)}catch(e){}if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH+'.ant',value:t}).catch(()=>{})}return o},
+ gravar(o){ult=o._t=Math.max(Date.now(),ult+1);const t=JSON.stringify(o),nativo=cap()&&pl('Preferences');let ok=true;try{localStorage.setItem(CH,t)}catch(e){ok=false;try{localStorage.removeItem(CH+'.ant');localStorage.setItem(CH,t);ok=true}catch(x){}}
+  if(nativo)pl('Preferences').set({key:CH,value:t}).catch(()=>{if(!ok&&this.falhou)this.falhou()});else if(!ok&&this.falhou)this.falhou()},
+ async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}},
  async fechar(estado,senha){const sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await chave(senha,sal),new TextEncoder().encode(JSON.stringify(estado)));return JSON.stringify({app:'upei',v:1,sal:b64(sal),iv:b64(iv),dados:b64(d)})},
  async abrir(texto,senha){const j=JSON.parse(texto);if(!j.dados||!j.sal)throw Error('arquivo');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},await chave(senha,un(j.sal)),un(j.dados))))}catch(e){throw Error('senha')}},
  async compartilhar(nome,texto){ if(cap()){const r=await pl('Filesystem').writeFile({path:nome,data:btoa(texto),directory:'CACHE'});await pl('Share').share({title:'Backup do Upei',files:[r.uri]});return}
