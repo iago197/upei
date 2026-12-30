@@ -570,3 +570,8 @@ Exemplo real da regra (dificuldade 2; tem cadeira, sofá, toalha e mochila; 3 ×
 - Força tem descanso próprio: 45 s a 150 s, conforme a duração.
 - Com 3 ou mais treinos por semana, uma falta não derruba a semana.
 - Preços da upastore só podem baixar, porque o saldo é recalculado com o preço atual (testes/precos05.json).
+
+## Missões do dia (0.7)
+- Três por dia, sorteadas pela data: uma de movimento (ou o treino, só quando é dia dele), uma de cuidado e uma de uso do app. Trocam todo dia, sem sequência e sem perda.
+- Quem está bloqueado por sinal de alerta não recebe missão de movimento. Quem informou condição de saúde não recebe missão de água ou fruta.
+- Cada uma vale 2 pesitos, menos que um treino, para não competir com ele.

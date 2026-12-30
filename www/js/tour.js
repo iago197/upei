@@ -3,7 +3,7 @@
 const T={
 inicio:['Início',[
  {t:'Bem-vindo ao Upei',x:'Em 1 minuto eu mostro onde fica cada coisa. Dá para sair quando quiser.'},
- {s:'.lgc',t:'Seu Upalango',x:'Faça o check-in uma vez por dia, até no descanso, e ganhe pesitos. Toque no desenho para abrir a loja.'},
+ {s:'.lgc',t:'Seu Upalango',x:'Faça o check-in uma vez por dia, até no descanso, e ganhe pesitos. Toque no desenho para ver o cantinho dele.'},
  {s:'#app .dias',t:'Sua semana',x:'O número é o treino daquele dia. Quando você conclui, ele vira um visto.'},
  {s:'#app .pr',t:'O que fazer hoje',x:'Aqui aparece o treino do dia, ou o próximo, quando for dia de descanso.'},
  {s:'.at3',t:'Seu progresso',x:'Evolução guarda peso, medidas, fotos e gráficos. Ao lado ficam as medalhas e o histórico.'}]],
@@ -14,9 +14,11 @@ treinos:['Treinos',[
  {v:'previa',s:'.lin[data-t]',t:'Ver e trocar exercícios',x:'Toque em um exercício para ver a animação, o passo a passo e três opções de troca.'},
  {v:'previa',t:'Durante o treino',x:'Os cronômetros só começam quando você toca em Iniciar. Se algo doer ou você passar mal, use "Dor ou mal-estar", no alto da tela.'}]],
 lango:['Upalango',[
- {s:'.palco',t:'Cresce com você',x:'São cinco fases. O Upalango muda conforme você cumpre as semanas, e nunca volta atrás.'},
- {s:'.lgchips',t:'A upastore',x:'Gaste seus pesitos em roupas, cabelos, pets, cenários e mais. "Dá para levar" mostra só o que cabe no seu saldo.'},
- {s:'.loja button',t:'Cores e fases',x:'Toque em uma peça para ver as cores. Algumas só abrem nas fases mais altas. Com "Quero este", o Início mostra quanto falta.'}]],
+ {t:'O cantinho do Upalango',x:'Enfeite este espaço como quiser. O Upalango cresce conforme você cumpre as semanas, e nunca volta atrás.'},
+ {s:'.dist',t:'Nível e visual',x:'O distintivo mostra o seu nível. Toque nele para escolher qual fase liberada quer ver.'},
+ {s:'.cMis',t:'Missões do dia',x:'São três por dia, leves e rápidas, e cada uma rende pesitos.'},
+ {s:'.cBot',t:'Upastore e Meus itens',x:'Na Upastore você compra roupas, pets, cenários e objetos. Em Meus itens, monta o visual com um toque.'},
+ {v:'loja',s:'#loja button',t:'Cores e fases',x:'Toque em uma peça para ver as cores e provar. Algumas só abrem nas fases mais altas. Com "Quero este", o Início mostra quanto falta.'}]],
 biblioteca:['Exercícios',[{s:'#app .chips',t:'Todos os exercícios',x:'Filtre por nível, por equipamento ou por silêncio, e toque para ver a animação.'}]],
 perfil:['Perfil',[
  {s:'.tm',t:'Do seu jeito',x:'Troque o tema, as cores e quem mostra os exercícios: o boneco ou o Upalango.'},
