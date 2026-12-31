@@ -2,6 +2,7 @@
   "appId": "com.iagoanper.treino",
   "appName": "Upei",
   "webDir": "www",
-  "android": { "backgroundColor": "#0E1116", "adjustMarginsForEdgeToEdge": "force" },
+  "android": { "backgroundColor": "#0E1116", "adjustMarginsForEdgeToEdge": "force", "minWebViewVersion": 80 },
+  "server": { "errorPath": "erro.html" },
   "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_treino", "iconColor": "#DF2439" } }
 }

@@ -28,7 +28,7 @@ async def main():
     H="[...Array(5)].map((_,i)=>({d:'2027-01-0'+(i+1),ok:true,itens:[],min:20,nome:'A',tipo:'A'}))"
     pg=await novo("{inicio:'2026-11-01',hist:"+H+"}");await pg.click('[data-a=verAv]');assert 'Guarde uma cópia' in await pg.inner_text('dialog');await f(pg,'backup');await pg.click('[data-a=bkpN]');assert not await pg.evaluate("()=>document.querySelector('dialog').open");await pg.click('[data-a=verAv]');assert 'Guarde uma cópia' not in await pg.inner_text('dialog')
     # avisos por data: pula o dia já treinado e a semana protegida
-    n=await pg.evaluate("()=>NATIVO.datas({lembrete:'15',hora:'14:00',dias:[1,3,5]},null,d=>d==='2027-01-06'||d>='2027-01-11'&&d<='2027-01-17',new Date('2027-01-06T08:00')).map(x=>MOTOR.iso(x.schedule.at)+x.schedule.at.getHours()+x.schedule.at.getMinutes())");print(n);assert n[0]=='2027-01-081345' and '2027-01-13' not in ' '.join(n) and len(n)==9
+    n=await pg.evaluate("()=>NATIVO.datas({lembrete:'15',hora:'14:00',dias:[1,3,5]},null,d=>d==='2027-01-06'||d>='2027-01-11'&&d<='2027-01-17',new Date('2027-01-06T08:00')).map(x=>MOTOR.iso(x.schedule.at)+x.schedule.at.getHours()+x.schedule.at.getMinutes())");print(n);assert n[0]=='2027-01-081345' and '2027-01-13' not in ' '.join(n) and n[1:]==['2027-01-181345','2027-01-251345','2027-02-011345']
     # letra grande: nada estoura a largura
     for k,w in[(1.3,390),(2,390),(2,360)]:
       pg=await novo("{}",lg="{pg:{a:300}}",w=w)

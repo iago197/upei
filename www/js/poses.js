@@ -27,7 +27,7 @@ add('EH4',p=>flex(mix(59,21,p),84,{joelho:1}),['peito','triceps'],['abd']);
 add('EH5',p=>flex(mix(60,21,p),128),['peito','triceps'],['abd','ombro']);
 add('EH7',(p,s)=>{const d=(s?1:-1)*30*p,y=mix(52,25,p),om=[[d-19,y],[d+19,y]],pu=[[-66,3],[66,3]];return{om,qu:[[d*.6-9,y-4],[d*.6+9,y-4]],jo:[[d*.3-8,y*.6],[d*.3+8,y*.6]],to:[[-7,10],[7,10]],pe:[[-7,4],[7,4]],pu,co:[ik(om[0],pu[0],30,28,-1),ik(om[1],pu[1],30,28,1)],ca:[d,y+9]}},['peito','triceps'],['abd'],'alt','frente');
 add('EV1',p=>fr({br:[mix(180,118,p),mix(92,84,p),mix(0,62,p),mix(88,96,p)]}),['ombro','trap'],['dorsal'],'rep','frente');
-add('EV4',p=>{const om=mix([82,40],[95,23],p),qu=mix([50,78],[66,63],p),pu=[121,3.2],to=[0,10];return{om,qu,to,jo:ik(qu,to,43,43,1),pe:[8,2.6],cal:[-3,9],pu,co:ik(om,pu,30,28,1),ca:pol(om,mix(-58,-62,p),19)}},['ombro','triceps'],['trap','abd']);
+add('EV4',p=>{const om=mix([82,40],[107,31],p),qu=mix([50,78],[67,61],p),pu=[121,3.2],to=[0,10];return{om,qu,to,jo:ik(qu,to,43,43,1),pe:[8,2.6],cal:[-3,9],pu,co:ik(om,pu,30,28,p>.45?1:1),ca:pol(om,mix(-58,-24,p),19)}},['ombro','triceps'],['trap','abd']);
 const brucos=(o)=>({qu:[50,10],om:[100,11+(o.s||0)],jo:[8,9],to:[-34,7],pe:[-46,4],ca:[121,12+(o.s||0)*1.5],...o});
 add('PV1',p=>brucos({s:3*p,co:mix([128,8],[127,22],p),pu:mix([155,4],[152,33],p)}),['trap','ombro'],['lombar']);
 add('PV2',p=>({...fr({pes:[-12,12],br:[mix(112,215,p),mix(100,95,p),mix(68,-35,p),mix(80,85,p)]}),bracoAtras:0}),['dorsal'],['trap','biceps'],'rep','cima');
@@ -45,7 +45,7 @@ add('QU2',p=>{const j=pe({x:0,c:mix(90,97,p),q:mix(90,113,p),t:mix(88,32,p),n:mi
 add('QU3',p=>{const j=pe({t:84});j.parede=62;mao(j,[58,118]);j.jo2=j.jo;j.to2=j.to;j.pe2=j.pe;j.cal2=j.cal;j.jo=pol(j.qu,mix(-90,-118,p),43);j.to=pol(j.jo,mix(-90,-120,p),43);j.pe=[j.to[0]+mix(17,12,p),j.to[1]-mix(5.4,11,p)];j.cal=[j.to[0]-3,j.to[1]-3];return j},['gluteo'],['post','lombar']);
 add('QU4',p=>{const qu=[88,13],om=[136,18],a=180-34*p;const jo=pol(qu,a,43),to=pol(jo,a,43);return{qu,om,ca:[156,26],jo2:[45,8],to2:[2,7],pe2:[-9,9],cal2:[2,7],jo,to,pe:pol(to,a-25,13),cal:to,co:[122,38],pu:[100,22],co2:[146,5],pu2:[164,14]}},['gluteo'],['obl']);
 add('QU8',p=>{const j=pe({c:mix(90,86,p),q:mix(90,99,p),t:mix(88,10,p),n:mix(88,12,p),b1:mix(-88,-88,p),b2:mix(-84,-86,p)}),a=mix(-92,-176,p);j.jo2=j.jo;j.to2=j.to;j.pe2=j.pe;j.cal2=j.cal;j.jo=pol(j.qu,a,43);j.to=pol(j.jo,a-mix(3,2,p),43);j.pe=pol(j.to,mix(-18,-95,p),14);j.cal=pol(j.to,-100,3);return j},['post','gluteo'],['lombar','abd']);
-const pant=(p,um)=>{const j=pe({sobe:9*p});j.parede=58;mao(j,[54,120+9*p]);if(um){j.jo2=pol(j.qu,-78,43);j.to2=pol(j.jo2,-165,43);j.pe2=pol(j.to2,-110,13);j.cal2=j.to2}return j};
+const pant=(p,um)=>{const j=pe({sobe:9*p});j.parede=58;mao(j,[54,120+9*p]);if(um){const m=(a,b)=>[mix(a[0],b[0],um),mix(a[1],b[1],um)],J=pol(j.qu,-78,43),T=pol(J,-165,43);j.jo2=m(j.jo,J);j.to2=m(j.to,T);j.pe2=m(j.pe,pol(T,-110,13));j.cal2=m(j.cal||j.to,T)}return j};
 add('PA1',p=>pant(p),['pant'],[]); add('PA2',p=>pant(p,1),['pant'],['gluteo']);
 const mesa=(a=88,b=2)=>{const j=deit();j.jo=pol(j.qu,a,43);j.to=pol(j.jo,b,43);j.pe=pol(j.to,b+75,13);j.cal=j.to;return j};
 add('CO1',(p,s)=>{const j=mesa();j.jo2=pol(j.qu,mix(88,48,p),43);j.to2=pol(j.jo2,mix(2,-50,p),43);j.pe2=pol(j.to2,mix(77,30,p),13);j.cal2=j.to2;return troca(j,!s)},['abd'],[],'alt');
@@ -77,7 +77,7 @@ add('MO5',p=>{const d=mix(-9,13,p),j=quad();for(const k of['qu','om','ca'])j[k]=
 add('MO6',p=>{const qu=mix([-6,50],[8,46],p),om=[qu[0]+1,qu[1]+50],j={qu,om,ca:[om[0]+1,om[1]+21],to:[38,8],...pechao(38),jo2:[-26,6],to2:[-68,6],pe2:[-80,5],cal2:[-68,6]};j.jo=ik(qu,j.to,43,43,1);j.pu=[j.jo[0]-4,j.jo[1]+7];j.co=ik(om,j.pu,29,27,-1);return j},['quad'],['gluteo'],'seg');
 add('MO7',p=>{const x=mix(0,7,p),j=fr({x,br:[-100,-95,0,90]});j.co[1]=[48,j.om[1][1]-2];j.pu[1]=[48,j.om[1][1]+25];j.parede=53;return j},['peito'],['ombro'],'seg','frente');
 add('MO8',p=>{const qu=[0,9],om=pol(qu,mix(92,52,p),50),j={qu,om,ca:pol(om,mix(90,44,p),20),jo:[43,9],to:[86,8],pe:[89,22],cal:[86,7]};j.pu=mix([42,17],[78,20],p);j.co=ik(om,j.pu,29,27,-1);return j},['post'],['lombar'],'seg');
-add('MO9',(p,s)=>{const j=marcha(p,0,-25);j.parede=50;mao(j,[46,122]);j.co2=pol(j.om,-95,29);j.pu2=pol(j.co2,-80,27);return j},['gluteo','pant'],['abd'],'seg');
+add('MO9',p=>{const j=fr({yp:[8,8+24*p],pes:[-9,12+3*p]});j.parede=57;j.pu[1]=[54,128];j.co[1]=ik(j.om[1],j.pu[1],29,27,-1);return j},['gluteo','pant'],['abd'],'seg','frente');
 // ===== com equipamento =====
 const cx=(x0,x1,h)=>({t:'caixa',x0,x1,h}), incl=(b,a,hx,hy,o)=>{const om=pol(b,a,136),j={om,qu:pol(b,a,86),jo:pol(b,a,43),to:b,pe:[b[0]+4,b[1]-8.4],cal:[b[0]-1,b[1]],ca:pol(om,a-3,20),pu:[hx,hy],pu2:[hx+3,hy+.8]};j.co=ik(om,j.pu,30,28,-1);j.co2=ik(om,j.pu2,30,28,-1);j.obj=o;return j};
 add('EH2',p=>incl([0,11],mix(60,49,p),103,84,[cx(95,128,80)]),['peito','triceps'],['ombro','abd']);
@@ -86,7 +86,7 @@ add('EH6',p=>incl([0,51],mix(3,-12,p),128,3.2,[cx(-32,12,42)]),['peito','triceps
 add('EV2',p=>{const j=mao(pe({c:88,q:90,t:90}),mix([19,149],[8,199],p),-1);j.obj=[{t:'mochila',p:j.pu,fr:1}];return j},['ombro','triceps'],['trap']);
 const pike=(p,to,h0,h1,a0,a1,m,o)=>{const qu=mix(h0,h1,p),om=pol(qu,mix(a0,a1,p),50),j={qu,om,to,jo:ik(qu,to,43,43,1),pe:[to[0]+8,to[1]-7.4],cal:[to[0]-3,to[1]-1],pu:m,co:ik(om,m,30,28,1),ca:pol(om,mix(a0,a1,p)-14,19),obj:o};return j};
 add('EV3',p=>pike(p,[0,10],[40,86],[50,80],-20,-33,[132,48],[cx(122,168,44)]),['ombro','triceps'],['abd']);
-add('EV5',p=>pike(p,[0,51],[70,100],[77,88],-58,-74,[110,3.2],[cx(-32,12,42)]),['ombro','triceps'],['trap','abd']);
+add('EV5',p=>pike(p,[0,51],[70,100],[77,85],-58,-50,[110,3.2],[cx(-32,12,42)]),['ombro','triceps'],['trap','abd']);
 const sentado=(m,o)=>{const j={qu:[0,9],om:[2,59],ca:[3,80],jo:[43,10],to:[86,8],pe:[89,22],cal:[86,7],pu:m};j.co=ik(j.om,m,29,27,-1);j.obj=[{t:o,a:m,b:[89,15],w:o==='toalha'?3:1.6,fr:1}];return j};
 add('PH1',p=>sentado(mix([36,36],[27,37],p),'toalha'),['dorsal','biceps'],['trap'],'seg');
 add('PH2',p=>sentado(mix([54,38],[20,36],p),'elastico'),['dorsal','biceps'],['trap']);
@@ -96,7 +96,7 @@ const invert=(p,jk)=>{const br=[14,97],j={};if(jk){j.om=mix([2,41],[8,75],p);j.q
   const u=Math.atan2(j.om[1]-j.qu[1],j.om[0]-j.qu[0])/Math.PI*180;j.ca=pol(j.om,u-4,20);j.pu=br;j.co=ik(j.om,br,30,28,-1);j.obj=[{t:'barra',a:[14,97],b:[14,0],w:1.6},{t:'barra',p:br,fr:1}];return j};
 add('PH5',p=>invert(p,1),['dorsal','biceps'],['trap']); add('PH6',p=>invert(p),['dorsal','biceps'],['trap','abd']);
 const ela=(j)=>{j.obj=[{t:'elastico',a:j.pu[0],b:j.pu[1],w:1.6}];return j};
-add('PV3',p=>{const j=fr();const y=j.om[0][1];j.co=[mix([-22,y-9],[-47,y-2],p),mix([22,y-9],[47,y-2],p)];j.pu=[mix([-12,y-6],[-73,y-1],p),mix([12,y-6],[73,y-1],p)];return ela(j)},['trap','ombro'],['dorsal'],'rep','frente');P.PV3.costas=1;
+add('PV3',p=>{const j=fr();const y=j.om[0][1];j.co=[mix([-22,y-9],[-47,y-2],p),mix([22,y-9],[47,y-2],p)];j.pu=[mix([-12,y-6],[-73,y-1],p),mix([12,y-6],[73,y-1],p)];ela(j);j.obj[0].fr=1;j.obj[0].w=3;return j},['trap','ombro'],['dorsal'],'rep','frente');P.PV3.costas=1;
 add('PV4',p=>ela(fr({br:[mix(118,186,p),mix(100,140,p),mix(62,-6,p),mix(80,40,p)]})),['dorsal'],['trap','biceps'],'rep','frente');P.PV4.costas=1;
 const barra=(y,larg)=>{const h=y-46,j=fr({h,pes:[-8,8],yp:[h-83,h-83]});j.pu=[[-larg,216],[larg,216]];j.co=[ik(j.om[0],j.pu[0],30,28,1),ik(j.om[1],j.pu[1],30,28,-1)];j.pe=[[-9,h-94],[9,h-94]];j.obj=[{t:'barra',a:[-62,216],b:[62,216],w:3}];return j};
 const bar=(id,f,m1,m2,m)=>{add(id,f,m1,m2,m,'frente');P[id].costas=1};
@@ -151,14 +151,15 @@ add('QU12',p=>{const om=[0,48],qu=pol(om,mix(-30,2,p),50),j={om,qu,ca:pol(om,mix
 add('PV13',p=>pe({b1:mix(-88,-128,p),b2:mix(2,-6,p),t:mix(88,90,p)}),['trap','dorsal'],['ombro']);
 add('EV9',p=>{const jo=[36,5.5],qu=pol(jo,mix(100,82,p),43),pu=[118,3.2],om=mix([88,56],[96,34],p);return{om,qu,jo,to:[0,5],pe:[-11,4],cal:[0,5],pu,co:ik(om,pu,30,28,1),ca:pol(om,mix(-40,-52,p),19)}},['ombro','triceps'],['trap']);
 add('EV10',p=>P.EV4.f(p*.5),['ombro','triceps'],['trap','abd']);
-add('PA5',p=>p>.5?pant(p):pant(p,1),['pant'],['gluteo']);
+// sobe com os dois pés, tira um no alto e desce com um só
+add('PA5',(p,s)=>pant(p,s),['pant'],['gluteo'],'umso');
 add('QU18',p=>{const j=ponte(p);j.co=ik(j.om,[j.qu[0]-6,j.qu[1]+12],30,28,1);j.pu=[j.qu[0]-6,j.qu[1]+12];j.obj=[H([j.qu[0],j.qu[1]+13],0)];return j},['gluteo'],['post','abd']);
 add('QU17',p=>{const j=P.QU2.f(p);delete j.parede;j.to2=[-24,14];j.jo2=ik(j.qu,j.to2,43,43,1);j.pe2=[-14,3];j.cal2=[-28,18];return j},['gluteo','post'],['lombar']);
 add('CO12',p=>P.EH2.f(mix(0,.12,p)),['abd'],['ombro','gluteo'],'seg');
 add('EH15',p=>{const j=flex(mix(60,21,p),128);j.pu2=[114,4];j.co2=ik(j.om,j.pu2,30,28,-1);return j},['peito','triceps'],['abd','ombro']);
 add('PV12',p=>({...fr({pes:[-12,12],br:[mix(112,250,p),mix(100,262,p),mix(68,-70,p),mix(80,-82,p)]}),bracoAtras:0}),['trap','ombro'],['dorsal'],'rep','cima');
 add('CO13',p=>{const j=lat(1);j.jo2=j.jo;j.to2=j.to;j.pe2=j.pe;j.cal2=j.cal;const a=mix(196,166,p);j.jo=pol(j.qu,a,43);j.to=pol(j.jo,a,43);j.pe=pol(j.to,a-25,13);j.cal=j.to;return j},['obl','gluteo'],['abd'],'seg');
-add('JO15',(p,s)=>{const d=s?1:-1;return fr({x:d*30*p,h:mix(82,58,p),pes:[-44,44],br:[-112,-52,-68,-128]})},['quad','gluteo'],['post'],'alt','frente');
+add('JO15',(p,s)=>{const d=s?1:-1;return fr({x:d*30*p,h:mix(85.5,63,p),pes:[-44,44],br:[-112,-52,-68,-128]})},['quad','gluteo'],['post'],'alt','frente');
 add('MO10',p=>{const j=pe({});j.parede=50;mao(j,[46,122+2*p]);perna2(j,[-19,8],[-2,2.6]);j.co2=pol(j.om,-95,29);j.pu2=pol(j.co2,-80,27);return j},['pant','gluteo'],['abd'],'seg');
 add('QU13',p=>{const j=pe({c:mix(97,90,p),q:mix(114,90,p),t:mix(24,90,p),n:mix(34,90,p)}),a=mix(-118,-6,p);j.co=pol(j.om,a,29);j.pu=pol(j.co,a,27);j.obj=[{t:'kettle',p:j.pu,g:mix(28,-84,p),fr:1}];return j},['gluteo','post'],['lombar','ombro']);
 add('QU14',p=>{const x=mix(12,34,p),j=sentF({jo:[[-x-3,48],[x+3,48]],to:[[-x,9],[x,9]]});j.obj.push(Pd([-x-13,42],[-x-13,56],5,1),Pd([x+13,42],[x+13,56],5,1));return j},['gluteo'],[],'rep','frente');
@@ -166,7 +167,7 @@ add('QU16',p=>{const j=P.QU3.f(p);delete j.parede;j.obj=[{t:'torre',x:68,h:180},
 add('PA3',p=>{const j=pe({sobe:mix(-3,10,p)});j.co=pol(j.om,-92,29);j.pu=pol(j.co,-86,27);sobe(j,15);j.pe=[17,17.6];j.obj=[cx(6,46,15),H(j.pu,0)];return j},['pant'],[]);
 add('PA4',p=>{const j=sent({a:88}),d=9*p;j.to=[45,8+d];j.jo=[43,50+d*.9];j.cal=[42,3.6+d*1.2];j.pu=[34,62+d];j.co=ik(j.om,j.pu,29,27,-1);j.obj=[Pd([-10,42],[24,42]),L([6,38],[6,2],4),Pd([32,60+d],[46,60+d],6,1),L([46,62+d],[76,46+d*.4],3),L([76,46+d*.4],[76,2],3.4),An([66,52+d*.6],10)];return j},['pant'],[]);
 const rosca=(p,o,a0=-78,a1=76)=>{const j=pe({t:89});j.co=pol(j.om,mix(-94,-86,p),29);j.pu=pol(j.co,mix(a0,a1,p),27);j.obj=o(j);return j};
-add('BI1',p=>{const j=rosca(p,()=>[],-50,95);j.pu2=[j.pu[0]+3,j.pu[1]+5];j.co2=ik(j.om,j.pu2,29,27,-1);return j},['biceps'],['antebr']);
+add('BI1',p=>{const j=rosca(p,()=>[],-50,95);j.pu2=[j.pu[0]+3,j.pu[1]+5];j.co2=[mix(j.co[0]+6,j.co[0]+9,p),mix(j.co[1]+6,j.co[1]+2,p)];return j},['biceps'],['antebr']);
 add('BI2',p=>rosca(p,j=>[H(j.pu,mix(0,20,p))]),['biceps'],['antebr']);
 add('BI3',p=>rosca(p,j=>[An(j.pu,15),bola(j.pu)]),['biceps'],['antebr']);
 add('BI4',p=>rosca(p,j=>[{t:'torre',x:74,h:190},Cb(j.pu,[67,8]),bola(j.pu)]),['biceps'],['antebr']);
@@ -179,7 +180,7 @@ add('TR3',p=>{const j=pe({c:88,q:92,t:82});j.co=pol(j.om,-94,29);j.pu=pol(j.co,m
 add('TR4',p=>{const j=pe({t:89});j.co=pol(j.om,mix(84,87,p),29);j.pu=pol(j.co,mix(222,92,p),27);j.obj=[H(j.pu,mix(60,90,p))];return j},['triceps'],['ombro']);
 add('TR5',p=>{const qu=mix([10,48],[12,24],p),om=pol(qu,mix(94,99,p),50),j={qu,om,ca:pol(om,88,21),to:[82,8],pe:[88,20],cal:[80,4],pu:[-12,46]};j.jo=ik(qu,j.to,43,43,1);j.co=ik(om,j.pu,29,27,-1);j.obj=[cx(-46,-5,42)];return j},['triceps'],['ombro','peito']);
 add('CO10',p=>{const qu=[-4,49],om=pol(qu,mix(78,14,p),50),ca=pol(om,mix(66,-20,p),20),j={qu,om,ca,jo:[4,6],to:[-39,6],pe:[-51,5],cal:[-39,6],pu:[ca[0]+8,ca[1]+7]};j.co=ik(om,j.pu,29,27,-1);j.obj=[{t:'torre',x:96,h:200},Cb(j.pu,[89,194])];return j},['abd'],['obl']);
-add('CO11',p=>{const om=[0,162],qu=pol(om,mix(-90,-82,p),50),j={om,qu,ca:[4,182],pu:[5,216]};j.co=ik(om,j.pu,29,27,-1);j.jo=pol(qu,mix(-88,12,p),43);j.to=pol(j.jo,mix(-92,-84,p),43);j.pe=pol(j.to,mix(-60,-10,p),14);j.cal=pol(j.to,-120,3);j.obj=[bola([5,217])];return j},['abd'],['quad','antebr']);
+add('CO11',p=>{const om=[0,162],qu=pol(om,mix(-90,-82,p),50),j={om,qu,ca:[4,182],pu:[5,216]};j.co=ik(om,j.pu,29,27,-1);j.jo=pol(qu,mix(-88,12,p),43);j.to=pol(j.jo,mix(-92,-84,p),43);j.pe=pol(j.to,mix(-60,-10,p),14);j.cal=pol(j.to,-120,3);j.obj=[{t:'barra',a:[-36,218],b:[-36,0],w:3.4},{t:'barra',a:[-36,218],b:[5,218],w:2.6},{t:'barra',a:[-52,1.5],b:[-14,1.5],w:3},{t:'anilha',p:[5,217],r:4.6,fr:1}];return j},['abd'],['quad','antebr']);
 add('CA9',(p,s)=>{const j=sobe(marcha(p*.75,s,-38),17);j.obj=[L([-62,8],[64,16],9),L([60,14],[70,112],4),Pd([62,114],[76,110],5)];return j},['quad','gluteo'],['pant'],'rapido');
 add('CA10',p=>{const c=[34,36],a=-360*p,qu=[-8,92],om=[20,133],j={qu,om,ca:[32,151],pu:[62,106]};j.co=ik(om,j.pu,29,27,-1);const A=pol(c,a,16),B=pol(c,a+180,16);j.to=[A[0]-6,A[1]+7];j.pe=[A[0]+10,A[1]+2];j.cal=[A[0]-8,A[1]+3];j.jo=ik(qu,j.to,43,43,1);j.to2=[B[0]-6,B[1]+7];j.pe2=[B[0]+10,B[1]+2];j.cal2=[B[0]-8,B[1]+3];j.jo2=ik(qu,j.to2,43,43,1);j.obj=[Pd([-20,82],[4,82],6),L([-6,80],[14,22],4),L([14,22],[60,22],4),L([60,22],[62,102],4),An([64,28],24),L([-14,2],[78,2],4),L([14,22],[6,2],4),L(A,B,2.6),L([56,104],[70,108],3.4)];return j},['quad'],['gluteo','pant'],'gira');
 G.POSES=P; if(typeof module!=='undefined')module.exports=P;

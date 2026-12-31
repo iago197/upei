@@ -17,7 +17,7 @@ const vista=l=>l.ver==null?fase(l):Math.min(l.ver,fase(l));
 const falta=l=>{const p=L.FASES[fase(l)+1];return p?Math.ceil(p.sem-avanco(l)-1e-6):0};
 function checkin(l,dia){if(l.pg['c'+dia])return 0;return l.pg['c'+dia]=V.checkin}
 // a = treino em andamento. Exercício retirado por dor ou mal-estar vale igual: ninguém perde por parar.
-function valor(a,ok){const n=a.mal?a.s.itens.length:a.s.itens.filter((i,k)=>a.fora[i.id]||(a.feito[k]||[]).filter(x=>x>0).length>=i.series).length;return n*V.exercicio+(ok?V.treino:0)}
+function valor(a,ok){const n=a.mal?a.s.itens.length:a.s.itens.filter((i,k)=>(a.fora[i.id]&&!(a.tirou||{})[i.id])||(a.feito[k]||[]).filter(x=>x>0).length>=i.series).length;return n*V.exercicio+(ok?V.treino:0)}
 const seg=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return G.MOTOR.iso(x)};
 // só os treinos do combinado rendem: treinar além da meta fica no histórico, sem pressão para fazer mais
 function treino(l,dia,v,cabe=true){const k='t'+dia,ant=l.pg[k]||0;if(v<=ant)return 0;if(!ant&&!cabe)return 0;l.pg[k]=v;return v-ant}

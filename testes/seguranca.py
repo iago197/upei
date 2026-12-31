@@ -38,6 +38,7 @@ async def main():
       if await pg.evaluate("()=>window._t.tela")=='fim':await pg.click('[data-a=fOk]')
       if await pg.evaluate("()=>window._t.tela")!='treino':break
       await pg.click('[data-a=segue]' if await pg.locator('[data-a=segue]').count() else '[data-a=tpula]')
+      if await pg.locator('dialog[open] [data-a=pulaT]').count():await pg.click('[data-a=pulaT]')
     assert await pg.evaluate("()=>window._t.S.hist[0].ok")==False
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.clock.fast_forward(13*3600*1000);await pg.evaluate("()=>window._t.ir('inicio')");assert await pg.evaluate("()=>window._t.S.hist.length")==1
     pg=await novo(r="{dias:[2,5,7]}",x="{inicio:'2026-12-27'}",t=datetime.datetime(2026,12,27,23,50));await inicia(pg);await pg.clock.fast_forward(20*60000)

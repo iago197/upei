@@ -590,3 +590,23 @@ Exemplo real da regra (dificuldade 2; tem cadeira, sofá, toalha e mochila; 3 ×
 **Exercícios novos.** PV13, EV9, EV10, PA5, QU18, QU17, CO12, EH15, PV12, CO13, JO15 e MO10.
 
 **Evolução do Upalango.** Cada treino do combinado soma 1 dividido pelos treinos que cumprem a semana. A semana cumprida vale 1, e a incompleta guarda a sua parte.
+
+### 4.9 Versão 0.10 [J]
+
+Revisão geral pelas equipes. Tudo abaixo é julgamento da equipe e precisa ser conferido por profissional de educação física e por fisioterapeuta ou médico.
+
+**Corte por tempo.** O treino respeita o tempo pedido sem tirar por inteiro peito, costas, coxas ou glúteos.
+
+**Blocos por objetivo.** Fôlego, perda de peso e mobilidade reservam minutos do treino, conforme o tempo pedido (tabela `BLOCO`, no motor). Na academia, o fôlego usa esteira ou bicicleta, quando houver.
+
+**Repetições.** Com peso externo, para ganhar massa ou definir: 8 a 12 nos exercícios principais e 10 a 15 nos de apoio. O alvo nunca passa do topo da faixa.
+
+**Progressão.** Quem responde "Fácil" sobe antes. Quem falhou há pouco precisa de mais treinos completos para subir.
+
+**65 anos ou mais.** Sem exercícios com a cabeça abaixo do quadril. Com cadeira, sentar e levantar abre o trabalho de pernas no nível inicial.
+
+**Etiquetas.** JO12 e BI3 passam a contar como carga na lombar, e MO5, no ombro.
+
+**Dor no fim do treino.** Quatro respostas, que valem 0, 2, 5 e 8 na escala de 0 a 10.
+
+**Alerta de saúde.** Marcar um sinal de alerta trava o treino na hora, mesmo que o app seja fechado antes do fim das perguntas. "Toquei sem querer" desfaz o toque em mal-estar.

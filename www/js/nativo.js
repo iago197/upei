@@ -2,14 +2,17 @@
 (function(G){ const CH='treino.estado', cap=()=>G.Capacitor&&G.Capacitor.isNativePlatform&&G.Capacitor.isNativePlatform(), pl=n=>G.Capacitor&&G.Capacitor.Plugins&&G.Capacitor.Plugins[n];
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}, un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function chave(senha,sal){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const FR=['Seu treino de hoje já está pronto.','O Upalango já está aquecendo.','É só abrir e começar. O resto eu organizo.','Um treino de cada vez. Vamos?'];
 let ult=0;let tela_;const nat=()=>cap()?(tela_=tela_||G.Capacitor.registerPlugin('Tela')):null;
 const idb=(m,f)=>new Promise((ok,er)=>{const o=indexedDB.open('upei',1);o.onupgradeneeded=()=>o.result.createObjectStore('fotos');o.onerror=()=>er(o.error);o.onsuccess=()=>{const t=o.result.transaction('fotos',m),q=f(t.objectStore('fotos'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>er(t.error)}});
 G.NATIVO={
  cor(hex,claro,base){try{if(nat())nat().cor({hex,claro,base:base||hex}).catch(()=>{})}catch(e){}},
- // três cópias: a atual, a da abertura anterior e a nativa. Vale a íntegra mais recente.
+ // três cópias: a atual, a da abertura anterior e a nativa. Devolve as íntegras, da mais recente para a mais antiga.
  async ler(){const L=[],le=t=>{try{const o=t&&JSON.parse(t);if(o&&typeof o==='object'&&o.r&&Array.isArray(o.hist))L.push(o)}catch(e){}};for(const k of[CH,CH+'.ant'])try{le(localStorage.getItem(k))}catch(e){}
   if(cap()&&pl('Preferences'))for(const k of[CH,CH+'.ant'])try{le((await pl('Preferences').get({key:k})).value)}catch(e){}
-  const o=L.reduce((a,b)=>!a||(b._t||0)>(a._t||0)?b:a,null);if(o){ult=o._t||0;const t=JSON.stringify(o);try{localStorage.setItem(CH+'.ant',t)}catch(e){}if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH+'.ant',value:t}).catch(()=>{})}return o},
+  L.sort((a,b)=>(b._t||0)-(a._t||0));ult=L.length?L[0]._t||0:0;const v=new Set();return L.filter(o=>!v.has(o._t)&&v.add(o._t))},
+ // só depois que o app abriu bem é que a cópia da abertura anterior é trocada
+ firme(o){const t=JSON.stringify(o);try{localStorage.setItem(CH+'.ant',t)}catch(e){}if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH+'.ant',value:t}).catch(()=>{})},
  gravar(o){ult=o._t=Math.max(Date.now(),ult+1);const t=JSON.stringify(o),nativo=cap()&&pl('Preferences');let ok=true;try{localStorage.setItem(CH,t)}catch(e){ok=false;try{localStorage.removeItem(CH+'.ant');localStorage.setItem(CH,t);ok=true}catch(x){}}
   if(nativo)pl('Preferences').set({key:CH,value:t}).catch(()=>{if(!ok&&this.falhou)this.falhou()});else if(!ok&&this.falhou)this.falhou()},
  async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}this.semDescanso();try{if(nat())await nat().widget({json:'',chama:'',relax:''})}catch(e){}},
@@ -22,8 +25,10 @@ G.NATIVO={
  async lembretes(r,reg,o={}){ const L=pl('LocalNotifications');if(!cap()||!L)return'web'; const p=await L.getPending(),v=p.notifications.filter(n=>n.id!==300);if(v.length)await L.cancel({notifications:v.map(n=>({id:n.id}))});
    const N=this.datas(r,reg,o.pula),fim=async()=>(await L.checkPermissions()).display;if(!N.length)return'desligado'; let q=await fim();if(q==='prompt'||(o.pede&&q!=='granted'))q=(await L.requestPermissions()).display;if(q!=='granted')return'negado';
    await L.createChannel({id:'treino',name:'Lembretes',importance:4}); await L.schedule({notifications:N}); return'ok'},
- datas(r,reg,pula=()=>false,ag=new Date()){const N=[],iso=G.MOTOR.iso;if(r&&r.lembrete&&r.lembrete!=='nao'&&r.hora&&(r.dias||[]).length){const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;
-    for(let i=0;i<=28;i++){const d=new Date(ag.getFullYear(),ag.getMonth(),ag.getDate()+i,h,m);if(!r.dias.includes((d.getDay()+6)%7+1)||pula(iso(d)))continue;const at=new Date(d-ant*6e4);if(at<=ag)continue;N.push({id:100+i,channelId:'treino',title:ant?`Treino daqui a ${ant} minutos`:'Hora do treino',body:'Seu treino de hoje já está pronto.',schedule:{at,allowWhileIdle:true}})}}
+ datas(r,reg,pula=()=>false,ag=new Date()){const N=[],iso=G.MOTOR.iso;if(r&&r.lembrete&&r.lembrete!=='nao'&&r.hora&&(r.dias||[]).length){const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;let ul=4;
+    for(let i=0;i<=28;i++){const d=new Date(ag.getFullYear(),ag.getMonth(),ag.getDate()+i,h,m);if(!r.dias.includes((d.getDay()+6)%7+1)||pula(iso(d)))continue;const at=new Date(d-ant*6e4);if(at<=ag)continue;
+     // aviso a mais de 10 dias quer dizer que o app não foi mais aberto: um por semana, sem cobrança
+     const longe=i>10;if(longe){if(i-ul<7)continue;ul=i}const x=longe?['Quando quiser voltar','Tem um treino de 10 minutos esperando. No seu ritmo.']:[ant?`Treino daqui a ${ant} minutos`:'Hora do treino',FR[d.getDate()%FR.length]];N.push({id:100+i,channelId:'treino',title:x[0],body:x[1],schedule:{at,allowWhileIdle:true}})}}
    if(reg){const at=new Date(reg+'T10:00');if(at<=ag){at.setFullYear(ag.getFullYear(),ag.getMonth(),ag.getDate());if(at<=ag)at.setDate(at.getDate()+1)}N.push({id:200,channelId:'treino',title:'Hora de registrar',body:'Que tal anotar como está a sua evolução?',schedule:{at,allowWhileIdle:true}})}
    return N},
  // fim do descanso com o app em segundo plano. em = hora de término; sem hora, avisa já

@@ -2,7 +2,7 @@
 (function(G){
 const T={
 inicio:['Início',[
- {t:'Bem-vindo ao Upei',x:'Em 1 minuto eu mostro onde fica cada coisa. Dá para sair quando quiser.'},
+ {t:'Bem-vindo ao Upei',x:'Eu mostro cada parte do app. Dá para sair quando quiser.'},
  {s:'.lgc',t:'Seu Upalango',x:'Faça o check-in uma vez por dia, até no descanso, e ganhe pesitos. Toque no desenho para ver o cantinho dele.'},
  {s:'#app .dias',t:'Sua semana',x:'A letra é o treino daquele dia: Treino A, B, C. Quando você conclui, ela vira um visto. Se um dia passar, fica só tracejado, sem cobrança.'},
  {s:'#app .sPro',t:'Seu progresso',x:'O resumo do que você já fez. Os detalhes ficam na aba Evolução.'},
@@ -29,9 +29,16 @@ perfil:['Perfil',[
  {s:'.tm',t:'Do seu jeito',x:'Troque o tema, as cores e quem mostra os exercícios: o boneco ou o Upalango.'},
  {s:'#app details',t:'Suas respostas',x:'Mudou o objetivo, a rotina ou a saúde? Ajuste aqui, e o treino acompanha.'},
  {s:'#app [data-a=backup]',t:'Guarde uma cópia',x:'Tudo fica só neste aparelho. Salve um backup de vez em quando, para não perder nada.'}]]};
+// na primeira vez, só o que ajuda a fazer o primeiro treino; o resto fica no tour completo
+const CURTO=[
+ {v:'inicio',s:'#app .pr',t:'Seu treino de hoje',x:'Tudo começa aqui. Quando houver treino, toque em Ver treino.'},
+ {v:'inicio',s:'#app .dias',t:'Sua semana',x:'Cada letra é um treino. Feito, ela vira um visto. Se um dia passar, sem cobrança.'},
+ {v:'previa',s:'.lin[data-t]',t:'Troque o que quiser',x:'Toque em um exercício para ver como se faz ou trocar por outro.'},
+ {v:'previa',t:'No seu ritmo',x:'O tempo só corre quando você toca em Iniciar. Se doer, use "Dor ou mal-estar", no alto da tela.'},
+ {v:'lango',s:'.cBot',t:'Seu Upalango',x:'Ele cresce com os seus treinos. Com os pesitos, você compra roupas, pets e objetos na UpaStore.'}];
 let R=null;const $=s=>document.querySelector(s);
 // ir(v) abre a tela; pode(v) diz se ela está disponível; rosto() devolve o desenho
-function inicia(qual,o){const P=[];(qual==='completo'?Object.keys(T):[qual]).forEach(k=>T[k][1].forEach(p=>{const v=p.v||k;if(o.pode(v))P.push({...p,v})}));P.push({t:'Pronto!',x:'Para ver de novo, abra Perfil e toque em Tutorial.'});R={P,i:0,o};passo()}
+function inicia(qual,o){const P=[];if(qual==='curto')CURTO.forEach(p=>o.pode(p.v)&&P.push(p));else (qual==='completo'?Object.keys(T):[qual]).forEach(k=>T[k][1].forEach(p=>{const v=p.v||k;if(o.pode(v))P.push({...p,v})}));P.push(qual==='curto'?{v:'perfil',s:'#app [data-v=completo]',t:'Pronto!',x:'Aqui em Perfil você muda suas respostas, salva uma cópia e vê o tour completo.'}:{t:'Pronto!',x:'Para ver de novo, abra Perfil e toque em Tutorial.'});R={P,i:0,o};passo()}
 function passo(){const{P,o}=R;let i=R.i,p=P[i];for(;;){if(p.v&&o.tela()!==p.v)o.ir(p.v);
  // o que não está na tela agora sai do tour
  if(!p.v||(o.tela()===p.v&&(!p.s||$(p.s))))break;P.splice(i,1);if(R.d<0&&i>0)i--;p=P[i]}R.i=i;fundo(true);let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}

@@ -40,7 +40,7 @@ async def main():
     pg=await novo();await pg.click('nav [data-v=treinos]');await pg.click('[data-a=rapido]');await pg.click('[data-a=rap][data-v="30"]');ids=lambda:pg.evaluate("()=>window._t.A.s.itens.map(i=>i.id)");tr=[]
     for n in(0,1):
       await pg.locator('.lin[data-t]').nth(n).click();q=pg.locator('dialog [data-a=usar]').first;tr.append(await q.get_attribute('data-v'));await q.click()
-    assert set(tr)<=set(await ids()),(tr,await ids());await pg.click('[data-a=checar]');await pg.click('[data-a=estado][data-v=cansado]');assert set(tr)<=set(await S(pg,'s.atual.s.itens.map(i=>i.id)'))
+    assert set(tr)<=set(await ids()),(tr,await ids());await pg.click('[data-a=checar]');await pg.click('[data-a=estado][data-v=cansado]');assert 'Treino mais leve hoje' in await pg.inner_text('#app');await pg.click('[data-a=treinar]');assert set(tr)<=set(await S(pg,'s.atual.s.itens.map(i=>i.id)'))
     N="nivel:Object.fromEntries(Object.keys(DADOS.PAD).map(k=>[k,1]))"
     for m,mx in(('{}',3),("{EH:1,EV:1,PH:1,PV:1,JO:1,QU:1,CF:1,CL:1,PA:1}",1)):
       pg=await novo("{"+N+",medido:"+m+"}");await pg.click('nav [data-v=treinos]');await pg.click('[data-a=rapido]');await pg.click('[data-a=rap][data-v="30"]');d=await pg.evaluate("()=>window._t.A.s.itens.map(i=>DADOS.EX[i.id].dif)");assert max(d)==mx,(m,d)

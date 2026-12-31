@@ -1,6 +1,6 @@
 (function(G){ const reg=r=>(r.regioes||[]).some(x=>x!=='nada'), cond=r=>(r.cond||[]).some(x=>x!=='nada'), pes=r=>r.verPeso!=='nao';
 G.PERGUNTAS=[
-{id:'nome',b:'voce',t:'Como quer ser chamado?',tipo:'texto',opc:1},
+{id:'nome',b:'voce',t:'Como quer ser chamado?',sub:'Pode deixar em branco.',tipo:'texto',opc:1},
 {id:'faixa',b:'voce',t:'Qual é a sua faixa etária?',tipo:'um',ops:[['u18','Menos de 18'],['18','18 a 29'],['30','30 a 44'],['45','45 a 64'],['65','65 ou mais']]},
 {id:'genero',b:'voce',t:'Qual é o seu gênero?',sub:'Só define quais perguntas de saúde aparecem. O treino não muda por isso.',tipo:'um',ops:[['f','Feminino'],['m','Masculino'],['n','Prefiro não dizer']]},
 {id:'gestante',b:'saude',t:'Você está grávida ou teve bebê nos últimos 6 meses?',tipo:'um',se:r=>r.genero&&r.genero!=='m',ops:[['nao','Não'],['sim','Sim'],['na','Não se aplica']]},
@@ -11,7 +11,7 @@ G.PERGUNTAS=[
 {id:'tempo',b:'rotina',t:'Quanto tempo você tem por treino?',tipo:'um',num:1,ops:[[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1 hora e meia']]},
 {id:'dias',b:'rotina',so:1,t:'Em quais dias quer treinar?',sub:'Deixe pelo menos um dia livre para descansar.',tipo:'dias',valida:v=>!v||!v.length?'Escolha pelo menos um dia.':v.length>6?'Deixe pelo menos um dia livre na semana.':''},
 {id:'equip',b:'casa',t:'Com o que você vai treinar?',sub:'Escolha uma lista pronta e ajuste os itens. Vale para casa ou academia, e dá para mudar quando quiser.',tipo:'equip',ops:[...Object.entries(G.DADOS.EQUIP),['nada','Não tenho nada disso']]},
-{id:'hora',b:'rotina',t:'Qual é o melhor horário?',tipo:'hora',opc:1},
+{id:'hora',b:'rotina',t:'Qual é o melhor horário?',sub:'Só para o lembrete. Pode deixar em branco.',tipo:'hora',opc:1},
 {id:'lembrete',b:'rotina',t:'Quer um lembrete?',tipo:'um',se:r=>!!r.hora,ops:[['nao','Não'],['0','Na hora'],['15','15 minutos antes'],['30','30 minutos antes'],['60','1 hora antes']]},
 {id:'verPeso',b:'corpo',t:'Acompanhar o peso faz bem para você?',tipo:'um',ops:[['sim','Sim'],['nao','Prefiro não ver o peso','O app esconde peso e metas']]},
 {id:'altura',b:'corpo',t:'Qual é a sua altura?',tipo:'num',un:'cm',min:120,maxv:230,se:pes},

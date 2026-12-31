@@ -35,7 +35,7 @@ async def main():
           await f(pg,'m_'+k);await pg.click('[data-a=misT]');await pg.clock.fast_forward(5000);await pg.click('dialog [data-a=verMis]');await pg.clock.fast_forward(200000);assert not await S(pg,f"l.mis[Object.keys(l.mis).sort().pop()].f.includes('{k}')"),k+' sem fazer'
           await pg.click(f'[data-a=mis][data-v={k}]');await pg.click('[data-a=misT]');await pg.clock.fast_forward(125000);await pg.wait_for_timeout(300)
         elif k in('agua','fruta'):await f(pg,'m_'+k)
-        elif k=='conhece':await pg.locator('#app .lin').first.click();await pg.locator('dialog [data-a=fechar]').first.click()
+        elif k=='conhece':await pg.locator('dialog [data-a=fechar]').first.click()
         await pg.wait_for_timeout(50);assert await S(pg,f"l.mis[Object.keys(l.mis).sort().pop()].f.includes('{k}')"),k;await pg.clock.fast_forward(1600);await limpa(pg);assert await S(pg,'PREMIO.total(l)')-a in(2,5),k
     print('feitas',sorted(vistas));assert len(vistas)>=9
     await pg.evaluate("()=>{document.querySelector('dialog').close();window._t.ir('lango')}");await pg.click('[data-a=verMis]');await f(pg,'missoes')

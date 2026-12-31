@@ -61,7 +61,7 @@ const cache={}, W=640,H=480,Y=404;
 function pontos(j){const o=[];(function r(v){if(Array.isArray(v)){if(typeof v[0]==='number')o.push(v);else v.forEach(r)}})(Object.keys(j).filter(k=>k!=='parede'&&k!=='obj').map(k=>j[k]));return o}
 function enquadra(id,p){ const ch0=id+C.lango; if(cache[ch0])return cache[ch0]; let a=1e9,b=-1e9,t=0,ch=1e9;
   for(const s of[0,1])for(const q of[0,.25,.5,.75,1]){const j=p.f(q,s);pontos(j).forEach(v=>{a=Math.min(a,v[0]);b=Math.max(b,v[0]);t=Math.max(t,v[1]);ch=Math.min(ch,v[1])});if(j.parede!=null){b=Math.max(b,j.parede+4);a=Math.min(a,j.parede+6)}(j.obj||[]).forEach(o=>(o.a?[o.a,o.b]:o.p?[[o.p[0]-(o.r||0),o.p[1]],[o.p[0]+(o.r||0),o.p[1]]]:o.t==='torre'?[[o.x-7,o.h||200],[o.x+7,0]]:[[o.x0,0],[o.x1,o.h]]).forEach(v=>{a=Math.min(a,v[0]);b=Math.max(b,v[0]);t=Math.max(t,v[1]-6)}))}
-  if(C.lango){a-=id==='MO8'?34:9;b+=9;t+=id==='EV4'||id==='EV5'?34:3}
+  if(C.lango){a-=id==='MO8'?34:9;b+=9;t+=['EV4','EV5','EV10'].includes(id)?34:3}
   a-=12;b+=12;t+=13;const topo=p.vista==='cima',k=topo?Math.min((W-40)/(b-a),(H-50)/(t-ch+26)):Math.min(3.5,(W-40)/(b-a),(Y-24)/t);
   return cache[ch0]={k,x:W/2-(a+b)/2*k,y:topo?H/2+(t+ch-0)/2*k:Y}}
 const COR={caixa:'var(--obj,#A89F8E)',mochila:'var(--moch,#5B4B8A)',elastico:'var(--ela,#1FA2C9)',toalha:'var(--toa,#E9E4DA)',barra:'var(--bar,#5A6270)',linha:'var(--bar,#5A6270)',cabo:'var(--bar,#5A6270)',pad:'var(--obj,#A89F8E)'};
@@ -78,13 +78,14 @@ function desenha(id,p,s,musculos=true,fundo=true){ const e=G.POSES[id],T=enquadr
   const ao=e.vista&&e.vista!=='lado'?frente:lado,ob=j.obj||[],tras=objetos(c,ob.filter(o=>!o.fr)); ao(c,j,musculos?e.m1:[],musculos?e.m2:[],p,e.costas||cima);
   const par=j.parede!=null?`<rect x="${f(T.x+j.parede*T.k)}" y="0" width="${f(10*T.k)}" height="${T.y}" fill="var(--par,#D3CBBB)"/>`:'';
   if(!fundo)return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${tras}${c.out()}${objetos(c,ob.filter(o=>o.fr))}</svg>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Demonstração do movimento"><rect width="${W}" height="${H}" fill="var(--cena,#F3F0EA)"/>${cima?`<rect x="${W*.12}" y="14" width="${W*.76}" height="${H-28}" rx="22" fill="var(--chao,#E2DCD1)"/>`:`<rect y="${T.y}" width="${W}" height="${H-T.y}" fill="var(--chao,#E2DCD1)"/>`}${par}${tras}${c.out()}${objetos(c,ob.filter(o=>o.fr))}</svg>`}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Demonstração do movimento"><rect x="${-W}" width="${W*3}" height="${H}" fill="var(--cena,#F3F0EA)"/>${cima?`<rect x="${W*.12}" y="14" width="${W*.76}" height="${H-28}" rx="22" fill="var(--chao,#E2DCD1)"/>`:`<rect x="${-W}" y="${T.y}" width="${W*3}" height="${H-T.y}" fill="var(--chao,#E2DCD1)"/>`}${par}${tras}${c.out()}${objetos(c,ob.filter(o=>o.fr))}</svg>`}
 // tempo (s) -> [fase 0..1, lado]
 const sm=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
 function fase(modo,t){ if(modo==='gira')return[t/1.5%1,0]; if(modo==='seg'){const c=t%6;return[c<1.2?sm(c/1.2):c<4.6?1:sm((6-c)/1.4),0]}
-  const D=modo==='alt'?3.4:modo==='rapido'?1.1:4.8,n=Math.floor(t/D),x=t%D,s=modo==='rep'?0:n%2;
+  const D=modo==='alt'?3.4:modo==='rapido'?1.1:4.8,n=Math.floor(t/D),x=t%D,s=modo==='rep'||modo==='umso'?0:n%2;
   if(modo==='rapido')return[sm(x<D/2?x/(D/2):(D-x)/(D/2)),s];
   if(modo==='alt')return[x<1.4?sm(x/1.4):x<1.8?1:x<3?sm((3-x)/1.2):0,s];
+  if(modo==='umso')return[x<2.2?sm(x/2.2):x<2.8?1:x<4.2?sm((4.2-x)/1.4):0,x<2.2?0:x<2.8?sm((x-2.2)/.6):x<4.3?1:sm((4.8-x)/.5)];
   return[x<2.2?sm(x/2.2):x<2.7?1:x<4.2?sm((4.2-x)/1.5):0,s]}
 G.FIG={pol,mix,ik,desenha,fase,C};
 })(typeof window!=='undefined'?window:globalThis);
