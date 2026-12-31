@@ -4,4 +4,6 @@
     <string name="title_activity_main">Upei</string>
     <string name="package_name">com.iagoanper.treino</string>
     <string name="custom_url_scheme">com.iagoanper.treino</string>
+    <string name="widget_nome">Treino do dia</string>
+    <string name="widget_desc">O treino de hoje e o Upalango, nas cores do seu tema.</string>
 </resources>

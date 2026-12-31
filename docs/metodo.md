@@ -575,3 +575,18 @@ Exemplo real da regra (dificuldade 2; tem cadeira, sofá, toalha e mochila; 3 ×
 - Três por dia, sorteadas pela data: uma de movimento (ou o treino, só quando é dia dele), uma de cuidado e uma de uso do app. Trocam todo dia, sem sequência e sem perda.
 - Quem está bloqueado por sinal de alerta não recebe missão de movimento. Quem informou condição de saúde não recebe missão de água ou fruta.
 - Cada uma vale 2 pesitos, menos que um treino, para não competir com ele.
+
+## Mudanças da 0.8
+**Treino rápido.** Mesma montagem, com `equip: nada` e o tempo escolhido na hora. O nível de cada movimento é o maior entre o registrado e o de partida pela experiência (nunca e até 6 meses: 1; até 2 anos: 2; mais: 3; parado: 1), com o limite da triagem. Nível medido no teste, baixado por dor ou escolhido pela pessoa vale como está. Ocupa o dia do treino marcado e não altera trocas nem preferências do plano.
+
+**Semana leve.** Só com sinal: "Difícil demais" em 2 dos últimos 4 treinos, "Cansado" em 3 dos últimos 4, ou queda em 2 ou mais movimentos em 14 dias. Também é oferecida depois de 6 semanas cumpridas com 4 ou mais treinos. Dura 7 dias: metade das séries (para cima), mesma carga, 2 repetições a menos, sem aeróbico final. Não mexe na progressão. Recusada, volta em 7 dias; na segunda recusa, em 42. Nunca em adaptação nem até 28 dias depois de uma volta.
+
+**Progressão.** Carga nova começa perto do topo quando o salto é pequeno. "Fácil" soma 2 repetições. Quem desceu de um exercício precisa passar 3 repetições (ou 10 s) do topo para tentar de novo. Da barra negativa segue para a supinada. Quem nunca treinou chega ao nível 3 com 18 treinos. Nos 14 dias depois de uma pausa, no máximo 2 séries. Mochila até 10 kg (até 6 meses de treino) ou 15 kg.
+
+**Variação.** Com pesos e experiência de nível 3 ou mais, bíceps, tríceps, ombro lateral e o segundo exercício de peito, costas e glúteos rodam a cada 6 semanas. Os principais ficam.
+
+**Segurança.** Mergulho no banco só na troca manual e só com banco. Hérnia exclui também EH5, EH6, EH7, EH15, TR2, CA5, CA6, EV2, EV5, PH3, PV12, CO12, CO13 e QU18. Osteoporose libera MO9 e MO10, feitos com a mão na parede, se não houver labirintite.
+
+**Exercícios novos.** PV13, EV9, EV10, PA5, QU18, QU17, CO12, EH15, PV12, CO13, JO15 e MO10.
+
+**Evolução do Upalango.** Cada treino do combinado soma 1 dividido pelos treinos que cumprem a semana. A semana cumprida vale 1, e a incompleta guarda a sua parte.

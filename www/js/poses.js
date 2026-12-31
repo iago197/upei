@@ -147,6 +147,19 @@ add('JO13',p=>{const j=ag(p,{t:86-36*p}),b=[j.om[0]-6,j.om[1]+6];j.pu=[j.om[0]+7
 add('JO14',p=>{const j=passo(p);j.co=pol(j.om,-92,29);j.pu=pol(j.co,-88,27);j.co2=pol(j.om,-98,29);j.pu2=pol(j.co2,-92,27);j.obj=[H(j.pu,0)];return j},['quad','gluteo'],['post']);
 add('QU11',p=>{const j=P.QU6.f(p);j.obj=[An(j.pu,20),bola(j.pu)];return j},['post','gluteo'],['lombar']);
 add('QU12',p=>{const om=[0,48],qu=pol(om,mix(-30,2,p),50),j={om,qu,ca:pol(om,mix(168,176,p),20),to:[94,8],...pechao(94)};j.jo=ik(qu,j.to,43,43,1);const b=[qu[0]-1,qu[1]+12];j.pu=[b[0]-7,b[1]-1];j.co=ik(om,j.pu,29,27,1);j.obj=[Pd([-26,38],[2,38],8),L([-14,34],[-14,2],5),An(b,18),bola(b)];return j},['gluteo'],['post','quad']);
+// 0.8
+add('PV13',p=>pe({b1:mix(-88,-128,p),b2:mix(2,-6,p),t:mix(88,90,p)}),['trap','dorsal'],['ombro']);
+add('EV9',p=>{const jo=[36,5.5],qu=pol(jo,mix(100,82,p),43),pu=[118,3.2],om=mix([88,56],[96,34],p);return{om,qu,jo,to:[0,5],pe:[-11,4],cal:[0,5],pu,co:ik(om,pu,30,28,1),ca:pol(om,mix(-40,-52,p),19)}},['ombro','triceps'],['trap']);
+add('EV10',p=>P.EV4.f(p*.5),['ombro','triceps'],['trap','abd']);
+add('PA5',p=>p>.5?pant(p):pant(p,1),['pant'],['gluteo']);
+add('QU18',p=>{const j=ponte(p);j.co=ik(j.om,[j.qu[0]-6,j.qu[1]+12],30,28,1);j.pu=[j.qu[0]-6,j.qu[1]+12];j.obj=[H([j.qu[0],j.qu[1]+13],0)];return j},['gluteo'],['post','abd']);
+add('QU17',p=>{const j=P.QU2.f(p);delete j.parede;j.to2=[-24,14];j.jo2=ik(j.qu,j.to2,43,43,1);j.pe2=[-14,3];j.cal2=[-28,18];return j},['gluteo','post'],['lombar']);
+add('CO12',p=>P.EH2.f(mix(0,.12,p)),['abd'],['ombro','gluteo'],'seg');
+add('EH15',p=>{const j=flex(mix(60,21,p),128);j.pu2=[114,4];j.co2=ik(j.om,j.pu2,30,28,-1);return j},['peito','triceps'],['abd','ombro']);
+add('PV12',p=>({...fr({pes:[-12,12],br:[mix(112,250,p),mix(100,262,p),mix(68,-70,p),mix(80,-82,p)]}),bracoAtras:0}),['trap','ombro'],['dorsal'],'rep','cima');
+add('CO13',p=>{const j=lat(1);j.jo2=j.jo;j.to2=j.to;j.pe2=j.pe;j.cal2=j.cal;const a=mix(196,166,p);j.jo=pol(j.qu,a,43);j.to=pol(j.jo,a,43);j.pe=pol(j.to,a-25,13);j.cal=j.to;return j},['obl','gluteo'],['abd'],'seg');
+add('JO15',(p,s)=>{const d=s?1:-1;return fr({x:d*30*p,h:mix(82,58,p),pes:[-44,44],br:[-112,-52,-68,-128]})},['quad','gluteo'],['post'],'alt','frente');
+add('MO10',p=>{const j=pe({});j.parede=50;mao(j,[46,122+2*p]);perna2(j,[-19,8],[-2,2.6]);j.co2=pol(j.om,-95,29);j.pu2=pol(j.co2,-80,27);return j},['pant','gluteo'],['abd'],'seg');
 add('QU13',p=>{const j=pe({c:mix(97,90,p),q:mix(114,90,p),t:mix(24,90,p),n:mix(34,90,p)}),a=mix(-118,-6,p);j.co=pol(j.om,a,29);j.pu=pol(j.co,a,27);j.obj=[{t:'kettle',p:j.pu,g:mix(28,-84,p),fr:1}];return j},['gluteo','post'],['lombar','ombro']);
 add('QU14',p=>{const x=mix(12,34,p),j=sentF({jo:[[-x-3,48],[x+3,48]],to:[[-x,9],[x,9]]});j.obj.push(Pd([-x-13,42],[-x-13,56],5,1),Pd([x+13,42],[x+13,56],5,1));return j},['gluteo'],[],'rep','frente');
 add('QU16',p=>{const j=P.QU3.f(p);delete j.parede;j.obj=[{t:'torre',x:68,h:180},Cb(j.to,[61,10])];return j},['gluteo'],['post']);

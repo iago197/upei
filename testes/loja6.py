@@ -1,4 +1,4 @@
-# upastore: grupos, novidades, filtro, presente do 4º treino, pets, molduras, comemoração e conjuntos
+# upastore: grupos, novidades, filtro, presente do 4º treino, pets, comemoração e conjuntos
 import asyncio,datetime
 from playwright.async_api import async_playwright
 async def main():
@@ -12,15 +12,15 @@ async def main():
     async def limpa(pg):
       while await pg.locator('dialog[open] [data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
     H="[...Array(4)].map((_,i)=>({d:'2026-12-2'+(i+4),ok:true,itens:[],min:20,nome:'A',tipo:'A'}))"
-    pg=await novo("{hist:"+H+"}","{pg:{a:400},sem:{a:1,b:1},visto:1}");await limpa(pg);await f(pg,'ini');a=await S(pg,'PREMIO.saldo(l)');await pg.click('[data-a=presente]');await f(pg,'presente');await pg.click('[data-a=dapet][data-v=gato]');await limpa(pg);assert await S(pg,"l.usa.pet")=='gato';z=await S(pg,'PREMIO.saldo(l)');assert z>=a,(a,z);assert await S(pg,"PREMIO.preco(l,'gato:preto')<60&&PREMIO.saldo(l)>=0")
-    await f(pg,'loja',full_page=True);await pg.click('nav [data-v=inicio]');assert not await pg.locator('[data-a=presente]').count();await pg.evaluate("()=>window._t.ir('loja')")
-    await pg.click('[data-a=viNovas]');assert not await pg.locator('.nvs').count();await pg.click('[data-a=leva]');assert await S(pg,"[...document.querySelectorAll('#loja [data-a=item]')].every(b=>LANGO.ITENS[b.dataset.v].p<=PREMIO.saldo(l))");await f(pg,'leva',full_page=True)
-    await pg.click('[data-a=grupo][data-v=pet]');await f(pg,'pets',full_page=True);await pg.click('[data-a=item][data-v=capivara]');await f(pg,'pet');await pg.click('[data-a=compra]');await limpa(pg)
-    await pg.click('[data-a=grupo][data-v=cena]')
-    for s in['fundo','aura','moldura','festa']:
-      if s=='aura':await pg.click('[data-a=grupo][data-v=festa]')
+    pg=await novo("{hist:"+H+"}","{pg:{a:400},sem:{a:1,b:1},visto:1}");await limpa(pg);await f(pg,'ini');a=await S(pg,'PREMIO.saldo(l)');await pg.click('[data-a=verAv]');await pg.click('[data-a=presente]');await f(pg,'presente');await pg.click('[data-a=dapet][data-v=gato]');await limpa(pg);assert await S(pg,"l.usa.pet")=='gato';z=await S(pg,'PREMIO.saldo(l)');assert z>=a,(a,z);assert await S(pg,"PREMIO.preco(l,'gato:preto')<60&&PREMIO.saldo(l)>=0")
+    await f(pg,'loja',full_page=True);await pg.click('nav [data-v=inicio]');assert 'Um amigo' not in await pg.inner_text('#app');await pg.evaluate("()=>window._t.ir('loja')")
+    await pg.click('[data-a=viNovas]');assert not await pg.locator('.nvs').count();await pg.click('[data-a=lojaG][data-v=leva]');assert await S(pg,"[...document.querySelectorAll('#loja [data-a=item]')].every(b=>LANGO.ITENS[b.dataset.v].p<=PREMIO.saldo(l))");await f(pg,'leva',full_page=True)
+    await pg.click(':is([data-a=grupo],[data-a=lojaG])[data-v=pet]');await f(pg,'pets',full_page=True);await pg.click('[data-a=item][data-v=capivara]');await f(pg,'pet');await pg.click('[data-a=compra]');await limpa(pg)
+    await pg.click(':is([data-a=grupo],[data-a=lojaG])[data-v=cena]')
+    for s in['fundo','aura','festa']:
+      if s=='aura':await pg.click(':is([data-a=grupo],[data-a=lojaG])[data-v=festa]')
       await pg.click(f'[data-a=slot][data-v={s}]');await f(pg,'c_'+s,full_page=True)
-    await pg.click('[data-a=item][data-v=confete]');await pg.wait_for_timeout(700);await f(pg,'confete');await pg.click('[data-a=compra]');await limpa(pg);await pg.click('[data-a=slot][data-v=moldura]');await pg.click('[data-a=item][data-v=madeira]');await f(pg,'mold');await pg.click('[data-a=compra]');await limpa(pg)
+    await pg.click('[data-a=item][data-v=confete]');await pg.wait_for_timeout(700);await f(pg,'confete');await pg.click('[data-a=compra]');await limpa(pg);assert not await S(pg,"Object.values(LANGO.ITENS).some(i=>i.s==='moldura')")
     # conjunto completo e fim de treino com festa
     await pg.evaluate("()=>{const s=window._t.S,l=s.lango;l.tem.push('camisa10','chuteira','bola','fogos');Object.assign(l.usa,{corpo:'camisa10',pes:'chuteira',esq:'bola',festa:'fogos',fundo:'campinho'});l.tem.push('campinho');window._t.S=s;window._t.ir('lango')}");assert 'Craque' in await pg.inner_text('.cNome');await f(pg,'conj');await pg.click('nav [data-v=inicio]');await f(pg,'ini2')
     await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
@@ -33,6 +33,6 @@ async def main():
       else:await pg.click('[data-a=tpula]')
     await pg.click('[data-a=fOk]');assert await pg.locator('.ft-fogos').count();await pg.wait_for_timeout(300);await f(pg,'fim')
     for tm in['sertao','fliper']:
-      pg=await novo(lg="{pg:{a:400},sem:{a:1,b:1},visto:1,tem:['caramelo','ouro'],usa:{pet:'caramelo',moldura:'ouro'},pre:['caramelo']}",tema=tm,w=320 if tm=='fliper' else 390);await limpa(pg);await pg.evaluate("()=>window._t.ir('loja')");assert await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth");await f(pg,tm,full_page=True)
+      pg=await novo(lg="{pg:{a:400},sem:{a:1,b:1},visto:1,tem:['caramelo','ouro'],usa:{pet:'caramelo',moldura:'ouro'},pre:['caramelo']}",tema=tm,w=320 if tm=='fliper' else 390);await limpa(pg);assert await S(pg,"PREMIO.saldo(l)>=400&&!l.tem.includes('ouro')&&!l.usa.moldura");await pg.evaluate("()=>window._t.ir('loja')");assert 'molduras' in await pg.inner_text('#app');assert await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth");await f(pg,tm,full_page=True)
     print('loja6 ok');await b.close()
 asyncio.run(main())

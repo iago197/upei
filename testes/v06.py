@@ -26,7 +26,7 @@ async def main():
     pg=await novo(r="{tempo:90,foco:'',forca:'nunca',ativo:'parado',equip:['nada']}");await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();assert 'em vez de 90' in await pg.inner_text('.av');await f(pg,'curto')
     # backup mensal
     H="[...Array(5)].map((_,i)=>({d:'2027-01-0'+(i+1),ok:true,itens:[],min:20,nome:'A',tipo:'A'}))"
-    pg=await novo("{inicio:'2026-11-01',hist:"+H+"}");assert 'Guarde uma cópia' in await pg.inner_text('#app');await f(pg,'backup');await pg.click('[data-a=bkpN]');assert 'Guarde uma cópia' not in await pg.inner_text('#app')
+    pg=await novo("{inicio:'2026-11-01',hist:"+H+"}");await pg.click('[data-a=verAv]');assert 'Guarde uma cópia' in await pg.inner_text('dialog');await f(pg,'backup');await pg.click('[data-a=bkpN]');assert not await pg.evaluate("()=>document.querySelector('dialog').open");await pg.click('[data-a=verAv]');assert 'Guarde uma cópia' not in await pg.inner_text('dialog')
     # avisos por data: pula o dia já treinado e a semana protegida
     n=await pg.evaluate("()=>NATIVO.datas({lembrete:'15',hora:'14:00',dias:[1,3,5]},null,d=>d==='2027-01-06'||d>='2027-01-11'&&d<='2027-01-17',new Date('2027-01-06T08:00')).map(x=>MOTOR.iso(x.schedule.at)+x.schedule.at.getHours()+x.schedule.at.getMinutes())");print(n);assert n[0]=='2027-01-081345' and '2027-01-13' not in ' '.join(n) and len(n)==9
     # letra grande: nada estoura a largura

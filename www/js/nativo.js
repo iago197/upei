@@ -12,7 +12,7 @@ G.NATIVO={
   const o=L.reduce((a,b)=>!a||(b._t||0)>(a._t||0)?b:a,null);if(o){ult=o._t||0;const t=JSON.stringify(o);try{localStorage.setItem(CH+'.ant',t)}catch(e){}if(cap()&&pl('Preferences'))pl('Preferences').set({key:CH+'.ant',value:t}).catch(()=>{})}return o},
  gravar(o){ult=o._t=Math.max(Date.now(),ult+1);const t=JSON.stringify(o),nativo=cap()&&pl('Preferences');let ok=true;try{localStorage.setItem(CH,t)}catch(e){ok=false;try{localStorage.removeItem(CH+'.ant');localStorage.setItem(CH,t);ok=true}catch(x){}}
   if(nativo)pl('Preferences').set({key:CH,value:t}).catch(()=>{if(!ok&&this.falhou)this.falhou()});else if(!ok&&this.falhou)this.falhou()},
- async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}this.semDescanso()},
+ async apagar(){for(const k of[CH,CH+'.ant']){try{localStorage.removeItem(k)}catch(e){} if(cap()&&pl('Preferences'))await pl('Preferences').remove({key:k}).catch(()=>{})}try{await this.fotosTodas()}catch(e){}try{await this.lembretes(null)}catch(e){}this.semDescanso();try{if(nat())await nat().widget({json:'',chama:'',relax:''})}catch(e){}},
  async fechar(estado,senha){const sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await chave(senha,sal),new TextEncoder().encode(JSON.stringify(estado)));return JSON.stringify({app:'upei',v:1,sal:b64(sal),iv:b64(iv),dados:b64(d)})},
  async abrir(texto,senha){const j=JSON.parse(texto);if(!j.dados||!j.sal)throw Error('arquivo');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},await chave(senha,un(j.sal)),un(j.dados))))}catch(e){throw Error('senha')}},
  async compartilhar(nome,texto){ if(cap()){const r=await pl('Filesystem').writeFile({path:nome,data:btoa(texto),directory:'CACHE'});await pl('Share').share({title:'Backup do Upei',files:[r.uri]});return}
@@ -30,6 +30,8 @@ G.NATIVO={
  async descanso(em,prox){const L=pl('LocalNotifications');if(!cap()||!L)return;try{if((await L.checkPermissions()).display!=='granted')return;await L.createChannel({id:'descanso',name:'Fim do descanso',importance:5});await L.schedule({notifications:[{id:300,channelId:'descanso',title:'Descanso concluído',body:prox?`Agora: ${prox}`:'Vamos para a próxima série.',...(em?{schedule:{at:new Date(em),allowWhileIdle:true}}:{})}]})}catch(e){}},
  async semDescanso(){const L=pl('LocalNotifications');if(!cap()||!L)return;try{await L.cancel({notifications:[{id:300}]});await L.removeDeliveredNotifications({notifications:[{id:300,title:'',body:''}]})}catch(e){}},
  async pedeAviso(){const L=pl('LocalNotifications');if(cap()&&L)try{if((await L.checkPermissions()).display==='prompt')await L.requestPermissions()}catch(e){}},
+ temW(){return!!nat()}, async widget(o){const n=nat();if(n)await n.widget({json:JSON.stringify({dias:o.dias,bg:o.bg,tx:o.tx,sb:o.sb,lk:o.lk}),chama:o.chama||'',relax:o.relax||''})},
+ async wPino(){try{return!!(await nat().pino()).ok}catch(e){return false}},
  ajustes(){try{if(nat())nat().ajustes().catch(()=>{})}catch(e){}},
  // fotos: só na pasta interna do app, nunca na galeria
  async fotoSalva(n,b64){if(cap()){await pl('Filesystem').writeFile({path:'fotos/'+n,data:b64,directory:'DATA',recursive:true});this.fotoTemp()}else await idb('readwrite',s=>s.put(b64,n))},

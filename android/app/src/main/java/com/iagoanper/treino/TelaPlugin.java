@@ -1,17 +1,25 @@
 package com.iagoanper.treino;
 
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
 
 /** Tela ligada durante o treino e cor das barras do sistema conforme o tema. */
 @CapacitorPlugin(name = "Tela")
@@ -44,6 +52,42 @@ public class TelaPlugin extends Plugin {
             getContext().startActivity(i);
         }
         call.resolve();
+    }
+
+    /** Guarda os dados e os desenhos do widget e redesenha o que estiver na tela inicial. */
+    @PluginMethod
+    public void widget(PluginCall call) {
+        Context c = getContext();
+        try {
+            String json = call.getString("json", "");
+            c.getSharedPreferences(TreinoWidget.PREF, Context.MODE_PRIVATE).edit().putString("json", json.isEmpty() ? "{}" : json).commit();
+            for (String n : new String[] { "chama", "relax" }) {
+                File f = new File(c.getFilesDir(), "w_" + n + ".png");
+                String b = call.getString(n, "");
+                if (!b.isEmpty()) {
+                    try (FileOutputStream o = new FileOutputStream(f)) {
+                        o.write(Base64.decode(b, Base64.DEFAULT));
+                    }
+                } else if (json.isEmpty()) f.delete();
+            }
+            TreinoWidget.atualiza(c);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("widget");
+        }
+    }
+
+    /** Pede ao Android para colocar o widget na tela inicial. */
+    @PluginMethod
+    public void pino(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AppWidgetManager m = AppWidgetManager.getInstance(getContext());
+            if (m.isRequestPinAppWidgetSupported()) ok = m.requestPinAppWidget(new ComponentName(getContext(), TreinoWidget.class), null, null);
+        }
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
     }
 
     @PluginMethod

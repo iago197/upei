@@ -1,6 +1,6 @@
 {
   "name": "upei",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Upei: treino em casa com o peso do corpo",
   "scripts": { "test": "node --test testes/motor.test.js" },
