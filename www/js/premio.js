@@ -42,10 +42,12 @@ function missoes(l,dia,c){let m=l.mis[dia];const n=Math.round(ms(dia)/864e5),pod
 // marca uma missão da lista do dia; devolve os pesitos ganhos
 function missao(l,dia,k){const m=l.mis[dia];if(!m||!m.l.includes(k)||m.f.includes(k))return 0;m.f.push(k);l.misN=(l.misN||0)+1;l.pg['d'+dia]=(l.pg['d'+dia]||0)+V.missao;return V.missao}
 // presente: entra no guarda-roupa sem custar nada
-function presente(l,k){if(l.pre.length||!L.pega(k))return false;if(!l.tem.includes(k))l.tem.push(k);l.pre.push(k);l.usa[L.ITENS[base(k)].s]=k;return true}
+function presente(l,k){if(l.pre.length||!L.pega(k))return false;if(!l.tem.includes(k))l.tem.push(k);l.pre.push(k);veste(l,k,1);return true}
 function compra(l,k){if(!L.pega(k)||l.tem.includes(k)||!aberto(l,k)||saldo(l)<preco(l,k))return false;l.tem.push(k);if(l.quer===k)l.quer='';veste(l,k,1);return true}
 // itens de mão vão para a esquerda, a direita ou as duas: lado = 'esq', 'dir', '2' ou '0' (guardar)
 function veste(l,k,lado){if(!l.tem.includes(k))return;const s=L.ITENS[base(k)].s,u=l.usa;if(s==='acao')return;if(s==='objeto'){const O=['ob1','ob2','ob3','ob4'],em=O.find(m=>u[m]===k);if(lado==='0'){if(em)delete u[em];return}const p=O.includes(lado)?lado:em||O.find(m=>u[m]&&base(u[m])===base(k))||O.find(m=>!u[m]);if(!p)return;if(em&&em!==p)delete u[em];u[p]=k;return}
+ // cabem dois pets, um de cada lado; com os dois lugares cheios e sem lado escolhido, troca o da direita
+ if(s==='pet'){const em=['pet','pet2'].find(m=>u[m]===k);if(em&&(lado==='0'||lado===undefined)){delete u[em];return}if(lado==='0')return;const p=lado==='pet'||lado==='pet2'?lado:em||(!u.pet?'pet':'pet2');if(em&&em!==p){if(u[p])u[em]=u[p];else delete u[em]}u[p]=k;return}
  if(s!=='maos'){if(u[s]===k&&lado!==1)delete u[s];else u[s]=k;return}
  if(lado===1)lado=!u.dir?'dir':!u.esq?'esq':'dir';if(lado==='0'){for(const m of['esq','dir'])if(u[m]===k)delete u[m];return}if(lado==='2'){u.esq=u.dir=k;return}const o=lado==='esq'?'dir':'esq';if(u[o]===k)delete u[o];u[lado]=k}
 const usando=(l,k)=>Object.values(l.usa).includes(k);

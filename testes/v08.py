@@ -92,5 +92,7 @@ async def main():
     # widget: imagens saem nas 5 fases, com qualquer roupa
     for n in[0,2,6,12,24]:
       pg=await novo(lg="{sem:Object.fromEntries([...Array("+str(n)+")].map((_,i)=>['s'+i,1])),visto:4,tem:['bone','capa'],usa:{cabeca:'bone',costas:'capa'}}");u=await pg.evaluate("async()=>[(await window._t.WG.arte('chama')).length,(await window._t.WG.arte('relax')).length]");assert min(u)>8000,u
+    # dois pets: com os dois lados ocupados, o terceiro pergunta onde entra
+    pg=await novo(lg="{viu:99,tem:['pretinha:colorida','pretinha:lilas','gato'],usa:{pet:'pretinha:colorida',pet2:'pretinha:lilas'}}");await pg.click('nav [data-v=lango]');assert await pg.locator('#app .pt-g').count()==2;await pg.click('.cBot [data-v=itens]');await pg.click('[data-a=usaM][data-v=gato]');assert 'Pretinha (lilás) à direita' in await pg.inner_text('dialog');await pg.click('[data-a=mao][data-v=pet2]');assert await S(pg,"l.usa.pet+l.usa.pet2")=='pretinha:coloridagato'
     print('v08 ok');await b.close()
 asyncio.run(main())
