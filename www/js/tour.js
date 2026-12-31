@@ -4,9 +4,9 @@ const T={
 inicio:['Início',[
  {t:'Bem-vindo ao Upei',x:'Em 1 minuto eu mostro onde fica cada coisa. Dá para sair quando quiser.'},
  {s:'.lgc',t:'Seu Upalango',x:'Faça o check-in uma vez por dia, até no descanso, e ganhe pesitos. Toque no desenho para ver o cantinho dele.'},
- {s:'#app .dias',t:'Sua semana',x:'A letra é o treino daquele dia: Treino A, B, C. Quando você conclui, ela vira um visto.'},
+ {s:'#app .dias',t:'Sua semana',x:'A letra é o treino daquele dia: Treino A, B, C. Quando você conclui, ela vira um visto. Se um dia passar, fica só tracejado, sem cobrança.'},
  {s:'#app .sPro',t:'Seu progresso',x:'O resumo do que você já fez. Os detalhes ficam na aba Evolução.'},
- {s:'#app .pr',t:'O que fazer hoje',x:'Aqui aparece o treino do dia, ou o próximo, quando for dia de descanso.'}]],
+ {s:'#app .pr',t:'O que fazer hoje',x:'Aqui aparece o treino do dia, ou a folga, que também faz parte do plano.'}]],
 treinos:['Treinos',[
  {s:'.eqb',t:'Equipamentos',x:'Conte com o que vai treinar. Há listas prontas, de academia completa a nenhum equipamento.'},
  {s:'.rapb',t:'Treino rápido',x:'Não deu para ir à academia? Escolha o tempo, e eu monto um treino sem aparelhos na hora.'},

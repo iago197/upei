@@ -401,7 +401,7 @@ Total: 63 exercícios de treino e, abaixo, 9 de mobilidade e equilíbrio.
 - Sempre existe **1 dia sem treino**; o app não oferece 7.
 - Iniciante ou amarelo: no máximo 3 dias de força. Nas divisões com LEVE, intercalar.
 - A e B treinam o corpo todo: não ficam em dias seguidos. Se a escolha em D3 obrigar, o segundo vira LEVE, com explicação e oferta de outro dia.
-- Treino perdido passa para o próximo dia livre da semana. Nunca dois no mesmo dia; ao virar a semana, recomeça sem dívida.
+- Treino perdido não é empurrado para a folga. Fica tracejado na semana, sem cobrança, e ainda conta se a pessoa quiser fazer em outro dia da mesma semana. Nunca dois no mesmo dia; ao virar a semana, recomeça sem dívida. O Início valoriza o dia de folga.
 
 ### 4.3 Dose por objetivo
 

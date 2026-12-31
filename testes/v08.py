@@ -12,8 +12,8 @@ async def main():
       while await pg.locator('dialog[open] [data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
     # as quatro partes cabem sem rolar, também com aviso, em todos os temas e estados
     for w,h in[(320,568),(360,640),(360,740),(390,844),(412,915)]:
-      for tm in['painel','fliper','sertao']:
-        for x in['{}',"{hist:[...Array(6)].map((_,i)=>({d:'2026-12-1'+i,ok:true,itens:[],min:20,nome:'A',tipo:'A'}))}","{protegidas:{'2027-01-04':1}}"]:
+      for tm in['painel','fliper','sertao','claro']:
+        for x in['{}',"{hist:[...Array(6)].map((_,i)=>({d:'2026-12-1'+i,ok:true,itens:[],min:20,nome:'A',tipo:'A'}))}","{protegidas:{'2027-01-04':1}}","{r:{...s.r,dias:[1,2,5]}}"]:
           pg=await novo(x,w=w,h=h,tema=tm);g=await pg.evaluate("()=>[document.querySelector('.ini').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top,document.documentElement.scrollWidth-innerWidth]");
           if not(g[0]<=g[1] and g[2]<=0):print('NÃO CABE',w,h,tm,x[:20],g)
           assert w<360 or g[0]<=g[1]+1,(w,h,tm,x,g)
@@ -31,7 +31,7 @@ async def main():
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
       else:await pg.click('[data-a=tpula]')
     await pg.click('[data-a=fOk]');assert await S(pg,"(h=>h.ok&&h.plano===3&&h.nome==='Treino rápido')(s.hist.at(-1))");assert await S(pg,"PREMIO.avanco(l)")>=1;await pg.click('[data-a=ir][data-v=inicio]');await limpa(pg);assert '2 de 3' in await pg.inner_text('.sSem')
-    w=await pg.evaluate("()=>window._t.WG.dias()");assert w[0]['k']=='feito' and w[0]['t']=='Concluído!' and w[1]['k']=='livre',w[:2];assert len(w)==14
+    w=await pg.evaluate("()=>window._t.WG.dias()");assert w[0]['k']=='feito' and w[0]['t']=='Concluído!' and w[1]['k']=='livre' and w[1]['t']=='Dia de folga',w[:2];assert len(w)==14
     # já treinou hoje: vem leve; doença: não monta
     await pg.click('nav [data-v=treinos]');await pg.click('[data-a=rapido]');assert 'já treinou' in await pg.inner_text('dialog');await pg.click('[data-a=rap][data-v="10"]');assert 'Extra' in await pg.inner_text('.eqp')
     # revisão: trocas do rápido se acumulam e valem no "cansado"; nível medido é respeitado; sem saída, explica
@@ -55,6 +55,16 @@ async def main():
       if k not in('f_luzes','f_disco','f_raios'):assert len(a)>=12 and len({round(e[0]) for e in a})>=8 and len({round(e[1]) for e in a})>=6,(k,len(a))
       assert k in('f_disco','f_raios') or sum(abs(m[1]-n[1])+abs(m[0]-n[0])>2 for m,n in zip(a,z))>=2,k
       await pg.screenshot(path=f'/tmp/fe_{k}.png',clip={'x':0,'y':max(0,844-560),'width':390,'height':560});await pg.keyboard.press('Escape')
+    # 31/12: folga sem cobrança, com o dia perdido só tracejado; ainda dá para fazer, e conta
+    pg=await novo(t=datetime.datetime(2027,1,7,10));x=await pg.inner_text('.pr');assert 'folga' in x and 'Próximo: Treino A, na sexta' in x and 'Ficou' not in x and not await pg.locator('.pr .bt').count(),x;assert await pg.locator('.dias .pd').count()==1 and 'não feito' in await pg.locator('.dias .pd').get_attribute('aria-label');assert await S(pg,"window._t.WG.dias()[0].k")=='livre'
+    await pg.click('nav [data-v=treinos]');await pg.click('[data-a=rapido]');assert 'Treino B' in await pg.inner_text('dialog');await pg.click('[data-a=rap][data-v="15"]');assert await S(pg,'window._t.A.dia')==3
+    # nome dado pela pessoa no menu, inclusive o mais longo, sem estourar
+    pg=await novo(lg="{nome:'Lagartixa Máster'}",w=320,h=640);assert await pg.inner_text('nav [data-v=lango]')=='Lagartixa Máster' and await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+    # tocar fora fecha o menu; o que exige resposta continua aberto; tocar dentro não fecha
+    pg=await novo(lg="{pg:{a:900},visto:1}");await pg.evaluate("()=>window._t.ir('loja')");await pg.click('.secs [data-v=roupa]');await pg.locator('[data-a=item]').first.click();await pg.wait_for_timeout(800);q=await pg.locator('dialog').bounding_box();await pg.mouse.click(200,q['y']+6);assert await pg.locator('dialog[open]').count();await pg.mouse.click(200,q['y']-30);assert not await pg.locator('dialog[open]').count();assert await S(pg,'window._t.tela')=='loja'
+    await pg.click('[data-a=item]');await pg.evaluate("()=>{window._t.A.trava=1}");await pg.wait_for_timeout(300);await pg.mouse.click(200,20);assert await pg.locator('dialog[open]').count()
+    # o cenário fica parado ao tocar
+    pg=await novo(lg="{visto:1}");await pg.click('nav [data-v=lango]');X="()=>JSON.stringify(document.querySelector('.palcoT').getBoundingClientRect())";a=await pg.evaluate(X);await pg.mouse.move(200,430);await pg.mouse.down();await pg.wait_for_timeout(250);assert a==await pg.evaluate(X);await pg.mouse.up()
     # dez reações diferentes antes de repetir
     pg=await novo(lg="{pg:{a:900},sem:{a:1,b:1,c:1},visto:1}");await pg.click('nav [data-v=lango]');v=[]
     for _ in range(10):await pg.click('[data-a=pulo]',position={'x':200,'y':430});v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')

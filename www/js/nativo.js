@@ -5,7 +5,7 @@ async function chave(senha,sal){const k=await crypto.subtle.importKey('raw',new 
 let ult=0;let tela_;const nat=()=>cap()?(tela_=tela_||G.Capacitor.registerPlugin('Tela')):null;
 const idb=(m,f)=>new Promise((ok,er)=>{const o=indexedDB.open('upei',1);o.onupgradeneeded=()=>o.result.createObjectStore('fotos');o.onerror=()=>er(o.error);o.onsuccess=()=>{const t=o.result.transaction('fotos',m),q=f(t.objectStore('fotos'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>er(t.error)}});
 G.NATIVO={
- cor(hex,claro){try{if(nat())nat().cor({hex,claro}).catch(()=>{})}catch(e){}},
+ cor(hex,claro,base){try{if(nat())nat().cor({hex,claro,base:base||hex}).catch(()=>{})}catch(e){}},
  // três cópias: a atual, a da abertura anterior e a nativa. Vale a íntegra mais recente.
  async ler(){const L=[],le=t=>{try{const o=t&&JSON.parse(t);if(o&&typeof o==='object'&&o.r&&Array.isArray(o.hist))L.push(o)}catch(e){}};for(const k of[CH,CH+'.ant'])try{le(localStorage.getItem(k))}catch(e){}
   if(cap()&&pl('Preferences'))for(const k of[CH,CH+'.ant'])try{le((await pl('Preferences').get({key:k})).value)}catch(e){}

@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -93,11 +94,13 @@ public class TelaPlugin extends Plugin {
     @PluginMethod
     public void cor(PluginCall call) {
         int fundo = Color.parseColor(call.getString("hex", "#0E1116"));
+        int base = Color.parseColor(call.getString("base", call.getString("hex", "#0E1116")));
         boolean claro = Boolean.TRUE.equals(call.getBoolean("claro", false));
         getActivity().runOnUiThread(() -> {
             Window w = getActivity().getWindow();
-            w.getDecorView().setBackgroundColor(fundo);
-            getBridge().getWebView().setBackgroundColor(fundo);
+            // a cor de cima aparece atrás do relógio, e a de baixo, atrás dos botões do Android
+            w.getDecorView().setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] { fundo, base }));
+            getBridge().getWebView().setBackgroundColor(base);
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
             c.setAppearanceLightStatusBars(claro);
             c.setAppearanceLightNavigationBars(claro);

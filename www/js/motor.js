@@ -133,8 +133,10 @@ function hoje(E,agora=new Date()){ const w=semana(E.r,E.nivel),d0=seg(agora),dn=
   const feitoHoje=feitos.some(x=>x.d===dIso),fim=feitos.filter(x=>x.plano).map(x=>x.plano),dias=Object.keys(w).map(Number).sort((a,b)=>a-b);
   // o que falta nunca passa da meta, mesmo se os dias mudarem no meio da semana
   const falta=dias.filter(d=>!fim.includes(d)),ini=[E.inicio,E.volta].filter(x=>x&&x>=iso(d0)&&x<=dIso).sort().pop(),meta=ini?Math.max(1,dias.filter(d=>iso(+d0+(d-1)*DIA)>=ini).length):dias.length,antes=d=>+(!!ini&&iso(+d0+(d-1)*DIA)<ini),vale=d=>feitoHoje?d>dn:d>=dn,livres=[...falta.filter(vale),...falta.filter(d=>!vale(d)).sort((a,b)=>antes(a)-antes(b)||a-b)].slice(0,Math.max(0,meta-fim.length)),pend=falta.filter(d=>livres.includes(d)), atras=pend.filter(d=>d<dn&&iso(+d0+(d-1)*DIA)>=(ini||E.inicio||'')), out={w,dn,feitos:fim.length,meta,curta:!!ini&&meta<dias.length,feitoHoje,livres};
-  if(!feitoHoje){ if(pend.includes(dn))out.dia=dn; else if(atras.length)out.dia=atras[0],out.atrasado=true; else if(ini&&pend.length&&!pend.some(d=>d>dn))out.dia=livres[0] } if(out.dia)out.tipo=w[out.dia];
-  out.prox=pend.find(d=>d>dn)||null; out.depois=out.prox||(fim.length>=meta?dias[0]:dias.find(d=>d>dn)||(dn<7?dn+1:dias[0])); return out}
+  // treino perdido não vira cobrança: só fica marcado na semana, e ainda vale se a pessoa quiser fazer
+  out.perdidos=atras;
+  if(!feitoHoje){ if(pend.includes(dn))out.dia=dn; else if(dias.includes(dn)&&atras.length)out.dia=atras[0]; else if(ini===dIso&&pend.length&&!pend.some(d=>d>dn))out.dia=livres[0] } if(out.dia)out.tipo=w[out.dia];
+  out.prox=pend.find(d=>d>dn)||null; out.depois=out.prox||(fim.length>=meta?dias[0]:dias.find(d=>d>dn)||dias[0]); return out}
 // ---------- progressão ----------
 function avaliar(E,id){ const L=[],mais=(E.falhou||{})[id]?(EX[id].tipo==='seg'?10:3):0;for(const s of(E.hist||[]).slice((E.mudou||{})[id]||0))for(const i of(s.itens||[]))if(i.id===id&&!i.leve)L.unshift(i); const[a,b]=L; if(!a)return'manter'; if((a.dor||0)>=3)return'trocar';
   const ok=i=>i&&i.feito.length>=i.series&&i.feito.every(x=>x>=i.topo+mais)&&i.esf!=='dificil'&&(i.dor||0)<=1, ruim=i=>i&&(i.esf==='dificil'||i.feito.filter(x=>x<i.piso).length>=2);
