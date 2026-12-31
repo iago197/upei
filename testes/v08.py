@@ -4,8 +4,10 @@ from playwright.async_api import async_playwright
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    abertos=[]
     async def novo(x='{}',lg='{}',w=390,h=844,tema='painel',t=datetime.datetime(2027,1,6,14),**o):
-      c=await b.new_context(viewport={'width':w,'height':h},timezone_id='America/Sao_Paulo',**o);pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
+      while abertos:await abertos.pop().close()
+      c=await b.new_context(viewport={'width':w,'height':h},timezone_id='America/Sao_Paulo',**o);abertos.append(c);pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.tour='visto';s.ap={tema:'"+tema+"',cor:'verde',boneco:'lango'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:[...DADOS.PRESETS.completa[1]],tempo:45,dias:[1,3,5],verPeso:'nao',sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'muito',forca:'mais',chao:'sim',salto:'nao'};s.hist=[{d:'2027-01-04',ok:true,plano:1,tipo:'A',nome:'Corpo todo',min:32,itens:[]}];Object.assign(s,"+x+");Object.assign(s.lango,"+lg+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('h1');await limpa(pg);return pg
     S=lambda pg,x:pg.evaluate("()=>{const s=window._t.S,l=s.lango;return "+x+"}")
     async def limpa(pg):
@@ -65,10 +67,10 @@ async def main():
     await pg.click('[data-a=item]');await pg.evaluate("()=>{window._t.A.trava=1}");await pg.wait_for_timeout(300);await pg.mouse.click(200,20);assert await pg.locator('dialog[open]').count()
     # o cenário fica parado ao tocar
     pg=await novo(lg="{visto:1}");await pg.click('nav [data-v=lango]');X="()=>JSON.stringify(document.querySelector('.palcoT').getBoundingClientRect())";a=await pg.evaluate(X);await pg.mouse.move(200,430);await pg.mouse.down();await pg.wait_for_timeout(250);assert a==await pg.evaluate(X);await pg.mouse.up()
-    # dez reações diferentes antes de repetir
+    # 25 reações diferentes antes de repetir
     pg=await novo(lg="{pg:{a:900},sem:{a:1,b:1,c:1},visto:1}");await pg.click('nav [data-v=lango]');v=[]
-    for _ in range(10):await pg.click('[data-a=pulo]',position={'x':200,'y':430});v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')
-    assert len(set(v))==10,v;await pg.clock.fast_forward(2500);assert not await pg.locator('.palcoT svg[class*=rx-]').count()
+    for _ in range(25):await pg.click('[data-a=pulo]',position={'x':200,'y':430});v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')
+    assert len(set(v))==25,v;await pg.clock.fast_forward(2500);assert not await pg.locator('.palcoT svg[class*=rx-]').count()
     # loja: capa sempre; comprar e fazer uma ação
     await pg.click('.cBot [data-v=loja]');assert await pg.locator('.secs button').count()==7;await pg.click('.secs [data-v=roupa]');assert not await pg.locator('.secs').count();await pg.click('nav [data-v=lango]');await pg.click('.cBot [data-v=loja]');assert await pg.locator('.secs').count();assert 'UpaStore' in await pg.inner_text('h1')
     await pg.click('.secs [data-v=acao]');await pg.click('[data-a=item][data-v=a_violao]');await pg.click('[data-a=compra]');await limpa(pg);assert await S(pg,"l.tem.includes('a_violao')&&!l.usa.acao");await pg.click('[data-a=ageP]') if await pg.locator('dialog[open] [data-a=ageP]').count() else await pg.evaluate("()=>window._t.ir('lango')")

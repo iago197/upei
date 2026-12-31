@@ -190,3 +190,31 @@ nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellip
 [data-tema=claro] .loja button{border-color:#E3EAF2;border-radius:22px}[data-tema=claro] .loja [aria-pressed=true]{border-color:#8FD3B0}[data-tema=claro] .chips button{border-color:transparent;background:var(--prs)}[data-tema=claro] .chips [aria-pressed=true]{background:var(--pr)}[data-tema=claro] dialog{background:#fff;border-radius:28px 28px 0 0}[data-tema=claro] dialog::backdrop{background:#22344a80}[data-tema=claro] dialog .cx{box-shadow:none;background:var(--bg)}[data-tema=claro] .provaP{background:none}[data-tema=claro] .prova{filter:drop-shadow(0 4px 10px #22344a1f)}
 [data-tema=claro] .duo.tds .rapb{background:var(--pr);box-shadow:0 4px 14px #22344a1f}
 [data-tema=claro] .chips [aria-pressed=true]{color:var(--prt)}[data-tema=claro] .lgchips.sub [aria-pressed=true]{background:var(--hd);color:var(--tx);border-color:transparent}
+/* 15 reações a mais: pose parada e, com movimento liberado, a animação */
+:is(.rx-pal,.rx-est,.rx-voa,.rx-cor,.rx-sus,.rx-cai) .lg-ri,:is(.rx-pal,.rx-rev,.rx-bei,.rx-alo,.rx-sim) .lg-fz,.rx-zem .lg-dz{display:inline}:is(.rx-pal,.rx-rev,.rx-bei,.rx-alo,.rx-sim,.rx-zem) .lg-ol{display:none}
+.rx-pal .lg-be{transform:rotate(12deg)}.rx-pal .lg-bd{transform:rotate(-12deg)}.rx-pal .lg-ae{transform:rotate(-104deg)}.rx-pal .lg-ad{transform:rotate(104deg)}
+.rx-nao .lg-be{transform:rotate(38deg)}.rx-nao .lg-bd{transform:rotate(-38deg)}.rx-nao .lg-ae{transform:rotate(-82deg)}.rx-nao .lg-ad{transform:rotate(82deg)}
+.rx-agc .lg-be{transform:rotate(80deg)}.rx-agc .lg-bd{transform:rotate(-80deg)}
+.rx-cor .lg-ae{transform:rotate(-90deg)}.rx-cor .lg-ad{transform:rotate(90deg)}.rx-cor .lg-be{transform:rotate(26deg)}.rx-cor .lg-bd{transform:rotate(-26deg)}
+.rx-alo .lg-be{transform:rotate(150deg)}.rx-alo .lg-bd{transform:rotate(-150deg)}.f0.rx-alo .lg-be{transform:rotate(104deg)}.f0.rx-alo .lg-bd{transform:rotate(-104deg)}
+.rx-rev .lg-be{transform:rotate(66deg)}.rx-rev .lg-bd{transform:rotate(-12deg)}.rx-rev .lg-ad{transform:rotate(88deg)}
+.rx-cai .lg-be{transform:rotate(100deg)}.rx-cai .lg-bd{transform:rotate(-100deg)}
+.rx-sus .lg-be{transform:rotate(74deg)}.rx-sus .lg-bd{transform:rotate(-74deg)}.rx-sus .lg-ae{transform:rotate(70deg)}.rx-sus .lg-ad{transform:rotate(-70deg)}
+.rx-pen .lg-bd{transform:rotate(-34deg)}.rx-pen .lg-ad{transform:rotate(150deg)}.rx-pen .lg-be{transform:rotate(16deg)}.rx-pen .lg-ae{transform:rotate(-86deg)}.rx-pen .lg-hd{transform:rotate(6deg)}
+.rx-zem .lg-be{transform:rotate(62deg)}.rx-zem .lg-bd{transform:rotate(-62deg)}
+.rx-bei .lg-bd{transform:rotate(-60deg)}.rx-bei .lg-ad{transform:rotate(-30deg)}
+.rx-dab .lg-be{transform:rotate(128deg)}.rx-dab .lg-bd{transform:rotate(-86deg)}.rx-dab .lg-ad{transform:rotate(-20deg)}.rx-dab .lg-hd{transform:rotate(-13deg)}.f0.rx-dab .lg-be{transform:rotate(100deg)}
+.rx-est .lg-be{transform:rotate(130deg)}.rx-est .lg-bd{transform:rotate(-130deg)}
+.rx-voa .lg-bd{transform:rotate(-168deg)}.rx-voa .lg-be{transform:rotate(38deg)}.rx-voa .lg-ae{transform:rotate(-82deg)}.f0.rx-voa .lg-bd{transform:rotate(-108deg)}
+@media(prefers-reduced-motion:no-preference){:is(.rx-agc,.rx-alo,.rx-rev,.rx-cai,.rx-cor) .lg-tu{transform-origin:192px 442px}
+.rx-pal .lg-ae{animation:ype .3s ease-in-out infinite}.rx-pal .lg-ad{animation:ypd .3s ease-in-out infinite}.rx-pal .lg-tu{animation:xri .6s ease-in-out infinite}
+.rx-sim .lg-hd{animation:ysi .5s ease-in-out infinite}.rx-nao .lg-hd{animation:yna .55s ease-in-out infinite}
+.rx-agc .lg-tu{animation:yag 1s ease-in-out infinite}.rx-alo .lg-tu{animation:yal 2s ease-in-out infinite}
+.rx-cor .lg-pe{animation:ycp .36s ease-in-out infinite}.rx-cor .lg-pd{animation:ycp .36s ease-in-out -.18s infinite}.rx-cor .lg-be{animation:yce .36s ease-in-out infinite}.rx-cor .lg-bd{animation:ycd .36s ease-in-out infinite}.rx-cor .lg-tu{animation:xri .18s ease-in-out infinite}
+.rx-rev .lg-tu{animation:yre 1.9s ease-in-out 1 both}.rx-cai .lg-tu{animation:yca 1.9s ease-in-out 1 both}.rx-sus .lg-tu{animation:ysu .9s ease-out 1 both}
+.rx-pen .lg-hd{animation:ypn 1.6s ease-in-out infinite}.rx-zem .lg-tu{animation:yze 2.1s ease-in-out 1}.rx-bei .lg-ad{animation:ybe 1.9s ease-in-out 1 both}
+.rx-dab .lg-tu{animation:yda .5s ease-in-out infinite}.rx-est .lg-tu{animation:yes 1.1s cubic-bezier(.4,.1,.5,1) 1 both;transform-origin:192px 270px}.rx-voa .lg-tu{animation:yvo 2s ease-in-out 1 both}}
+@keyframes ype{50%{transform:rotate(-68deg)}}@keyframes ypd{50%{transform:rotate(68deg)}}@keyframes ysi{50%{transform:translateY(12px)}}@keyframes yna{25%{transform:translateX(-11px) rotate(-3deg)}75%{transform:translateX(11px) rotate(3deg)}}@keyframes yag{50%{transform:scaleY(.8)}}@keyframes yal{25%{transform:rotate(-13deg)}75%{transform:rotate(13deg)}}
+@keyframes ycp{50%{transform:translateY(-20px)}}@keyframes yce{0%{transform:rotate(-6deg)}50%{transform:rotate(44deg)}100%{transform:rotate(-6deg)}}@keyframes ycd{0%{transform:rotate(-44deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-44deg)}}
+@keyframes yre{0%,100%{transform:none}35%,65%{transform:scaleY(.82) rotate(6deg)}}@keyframes yca{0%,100%{transform:none}12%{transform:rotate(-10deg)}30%{transform:translateX(-90px) rotate(62deg)}36%{transform:translateX(-90px) rotate(56deg)}42%,64%{transform:translateX(-90px) rotate(62deg)}84%{transform:rotate(-6deg)}}@keyframes ysu{0%{transform:none}25%{transform:translateY(-46px) scaleY(1.06)}55%{transform:none}65%,85%{transform:translateX(-5px)}75%,95%{transform:translateX(5px)}100%{transform:none}}
+@keyframes ypn{50%{transform:rotate(-4deg)}}@keyframes yze{45%{transform:scale(1.05)}}@keyframes ybe{0%,30%{transform:rotate(200deg)}60%,100%{transform:rotate(-30deg)}}@keyframes yda{50%{transform:translateY(8px)}}@keyframes yes{0%{transform:none}15%{transform:scaleY(.86)}55%{transform:translateY(-90px) rotate(200deg)}85%{transform:rotate(360deg)}92%{transform:rotate(360deg) scaleY(.92)}100%{transform:rotate(360deg)}}@keyframes yvo{0%,100%{transform:none}30%,75%{transform:translateY(-60px) rotate(5deg)}}
