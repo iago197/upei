@@ -45,6 +45,16 @@ async def main():
     pg=await novo("{r:{...s.r,chao:'nao',dias:[1],freq:1,regioes:['qua'],dor:{qua:5},lesao:['nada'],tratamento:'nunca'},hist:[{d:'2027-01-05',ok:true,plano:1,tipo:'A',nome:'A',min:20,itens:[]}]}");await pg.click('nav [data-v=treinos]');await pg.click('[data-a=rapido]');await pg.click('[data-a=rap][data-v="15"]');assert await S(pg,"window._t.tela==='previa'") or 'Hoje não' in await pg.inner_text('dialog')
     # apagar tudo limpa o widget e o próximo envio leva os desenhos de novo
     pg=await novo();r=await pg.evaluate("async()=>{const L=[],n=NATIVO,W=window._t.WG;n.temW=()=>true;n.widget=async o=>{L.push([!!o.chama,!!o.relax,o.dias.length])};await W.envia();await W.envia();return L}");assert r==[[True,True,14]],r
+    # comemorações: toda chuva espalha muitos ícones pela largura, em alturas diferentes, e eles se mexem
+    pg=await novo(lg="{pg:{a:9000},sem:Object.fromEntries([...Array(24)].map((_,i)=>['s'+i,1])),visto:4}")
+    for k in await S(pg,"Object.keys(LANGO.ITENS).filter(k=>LANGO.ITENS[k].s==='festa')"):
+      await pg.evaluate("k=>{window._t.A.lj='festa';window._t.A.slot='festa';window._t.ir('loja')}",k);await pg.evaluate("k=>{const b=document.createElement('button');b.dataset.a='item';b.dataset.v=k;document.querySelector('#app').append(b);b.click()}",k)
+      if k=='danca':assert await pg.locator('dialog .danca').count();continue
+      P="()=>[...document.querySelectorAll('dialog .fst>div>*')].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return[r.x,r.y,r.width,r.height,c.position,c.animationName]})"
+      await pg.wait_for_timeout(1200);a=await pg.evaluate(P);await pg.wait_for_timeout(350);z=await pg.evaluate(P);assert all(e[4]=='absolute' and e[5]!='none' for e in a),(k,a[:2])
+      if k not in('f_luzes','f_disco','f_raios'):assert len(a)>=12 and len({round(e[0]) for e in a})>=8 and len({round(e[1]) for e in a})>=6,(k,len(a))
+      assert k in('f_disco','f_raios') or sum(abs(m[1]-n[1])+abs(m[0]-n[0])>2 for m,n in zip(a,z))>=2,k
+      await pg.screenshot(path=f'/tmp/fe_{k}.png',clip={'x':0,'y':max(0,844-560),'width':390,'height':560});await pg.keyboard.press('Escape')
     # dez reações diferentes antes de repetir
     pg=await novo(lg="{pg:{a:900},sem:{a:1,b:1,c:1},visto:1}");await pg.click('nav [data-v=lango]');v=[]
     for _ in range(10):await pg.click('[data-a=pulo]',position={'x':200,'y':430});v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')
