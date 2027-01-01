@@ -119,7 +119,7 @@ async def main():
     await (await fc.value).set_files({'name':'a.png','mimeType':'image/png','buffer':px});await pg.wait_for_function("()=>window._t.S.fotos.length");await limpa(pg);assert await S(pg,'s.fotos[0].d')=='2026-11-10';await pg.click('[data-a=foto]');await pg.fill('[data-fd]','2026-11-12');await pg.dispatch_event('[data-fd]','change');assert await S(pg,'s.fotos[0].d')=='2026-11-12'
     # loja: ícones, seção fixa no alto e cada tema com suas cores
     pg=await novo("{}","{saldo:300,viu:99}");await pg.evaluate("()=>window._t.ir('loja')");await pg.click('[data-a=lojaG][data-v=visual]');assert await pg.locator('.bLg .icg').count()==8 and await pg.locator('.bLs .icg').count()==5;await pg.evaluate("()=>scrollTo(0,700)");await pg.click('[data-a=grupo][data-v=roupa]');assert await pg.evaluate("()=>document.querySelector('.bL').getBoundingClientRect().top")<2
-    await pg.click('nav [data-v=perfil]')
+    await pg.click('nav [data-v=perfil]');assert [x.strip() for x in await pg.locator('.tm button').all_inner_texts()]==['Painel','Claro','Fliperama','Sertão']
     for t in('painel','claro','fliper','sertao'):await pg.click(f'[data-a=tema][data-v={t}]');assert await pg.locator('[data-a=corT]').count()>=4;assert await pg.locator('[data-a=corT][aria-pressed=true]').count()==1
     print('v10 ok')
 asyncio.run(main())
