@@ -83,5 +83,13 @@ async def main():
     assert n==6 and await S(pg,"window._t.tela")=='inicio'
     # medalha mais perto e exercício novo da missão
     pg=await novo();await pg.evaluate("()=>window._t.ir('medalhas')");assert 'Mais perto:' in await pg.inner_text('#app')
+    # só o Upalango responde ao toque; a fala fica abaixo dele e os efeitos à vista
+    for w,h in((390,844),(320,568)):
+      pg=await novo("{}","{visto:1,viu:99}",w=w,h=h);await pg.click('nav [data-v=lango]');await pg.wait_for_timeout(200)
+      R=await pg.evaluate("()=>{const r=document.querySelector('.toque').getBoundingClientRect();return [r.x,r.y,r.width,r.height]}");on="()=>document.querySelector('#fala').classList.contains('on')"
+      await pg.mouse.click(12,R[1]+R[3]/2);await pg.mouse.click(R[0]+R[2]-3,R[1]+3);assert not await pg.evaluate(on),'toque fora contou'
+      await pg.evaluate("()=>{window._t.A.rx=['he']}");await pg.mouse.click(R[0]+R[2]/2-6,R[1]+R[3]*.4);assert await pg.evaluate(on),'toque nele não contou'
+      await pg.wait_for_timeout(300);F=await pg.evaluate("()=>{const f=document.querySelector('#fala').getBoundingClientRect(),c=document.querySelector('.cBot').getBoundingClientRect();return [f.top,f.bottom,c.top]}")
+      assert F[0]>R[1]+R[3]*.85 and F[1]<=F[2],(F,R);assert await pg.locator('#flu i').count()==6
     print('v10 ok')
 asyncio.run(main())

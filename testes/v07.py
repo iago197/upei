@@ -12,7 +12,7 @@ async def main():
     async def limpa(pg):
       while await pg.locator('dialog[open] [data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
     LG="{pg:{a:900},sem:{a:1,b:1,c:1,d:1,e:1,f:1},visto:2,tem:['churrasco','ipe','som','isopor','balao','campinho','camisa10','bola','caramelo','bola:azul'],pre:['caramelo'],usa:{ob1:'churrasco',ob2:'ipe',ob4:'som',ob3:'isopor',ceu:'balao',fundo:'campinho',corpo:'camisa10',esq:'bola',pet:'caramelo'}}"
-    pg=await novo();await f(pg,'inicio',full_page=True);await pg.click('nav [data-v=lango]');await f(pg,'vazio');assert not await pg.evaluate("()=>document.documentElement.scrollHeight>innerHeight+1");await pg.click('[data-a=pulo]',position={'x':200,'y':400});await pg.wait_for_timeout(300);await f(pg,'fala')
+    pg=await novo();await f(pg,'inicio',full_page=True);await pg.click('nav [data-v=lango]');await f(pg,'vazio');assert not await pg.evaluate("()=>document.documentElement.scrollHeight>innerHeight+1");await pg.click('[data-a=pulo]');await pg.wait_for_timeout(300);await f(pg,'fala')
     pg=await novo(lg=LG);await pg.click('nav [data-v=lango]');await f(pg,'cheia')
     # fase escolhida: o visual muda, o nível não
     await pg.click('[data-a=nivel]');await f(pg,'nivel');assert await pg.locator('[data-a=ver][disabled]').count()==2;await pg.click('[data-a=ver][data-v="0"]');assert await S(pg,'l.ver===0&&PREMIO.vista(l)===0&&PREMIO.fase(l)===2');await f(pg,'filhote');assert 'Atleta' in await pg.inner_text('.dist');await pg.click('nav [data-v=inicio]');assert 'Nível 3' in await pg.inner_text('.lgc');await pg.reload();await pg.wait_for_selector('nav');await limpa(pg);assert await S(pg,'l.ver')==0

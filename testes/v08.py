@@ -69,7 +69,7 @@ async def main():
     pg=await novo(lg="{visto:1}");await pg.click('nav [data-v=lango]');X="()=>JSON.stringify(document.querySelector('.palcoT').getBoundingClientRect())";a=await pg.evaluate(X);await pg.mouse.move(200,430);await pg.mouse.down();await pg.wait_for_timeout(250);assert a==await pg.evaluate(X);await pg.mouse.up()
     # 25 reações diferentes antes de repetir
     pg=await novo(lg="{pg:{a:900},sem:{a:1,b:1,c:1},visto:1}");await pg.click('nav [data-v=lango]');v=[]
-    for _ in range(25):await pg.click('[data-a=pulo]',position={'x':200,'y':430});v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')
+    for _ in range(25):await pg.click('[data-a=pulo]');v.append(await pg.evaluate("()=>[...document.querySelector('.palcoT svg').classList].find(c=>c.startsWith('rx-'))"));assert await pg.inner_text('#fala')
     assert len(set(v))==25,v;await pg.clock.fast_forward(2500);assert not await pg.locator('.palcoT svg[class*=rx-]').count()
     # loja: capa sempre; comprar e fazer uma ação
     await pg.click('.cBot [data-v=loja]');assert await pg.locator('.secs button').count()==7;await pg.click('.secs [data-v=roupa]');assert not await pg.locator('.secs').count();await pg.click('nav [data-v=lango]');await pg.click('.cBot [data-v=loja]');assert await pg.locator('.secs').count();assert 'UpaStore' in await pg.inner_text('h1')
@@ -88,7 +88,7 @@ async def main():
     pg=await novo("{inicio:'2026-11-01',bkp:'2027-01-01',hist:"+H+"}","{pre:['gato'],tem:['gato']}");await pg.click('[data-a=verAv]');assert 'semana mais leve' in await pg.inner_text('dialog');await pg.click('[data-a=leveS]');assert await S(pg,"s.leve.ate")=='2027-01-12'
     await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();assert 'Semana leve' in await pg.inner_text('#app');await pg.click('[data-a=leveX]');assert not await pg.evaluate("()=>MOTOR.emLeve(window._t.S)")
     # movimento reduzido: reações e ações não quebram
-    pg=await novo(lg="{tem:['a_corda']}",reduced_motion='reduce');await pg.click('nav [data-v=lango]');await pg.click('[data-a=pulo]',position={'x':200,'y':430});assert await pg.inner_text('#fala')
+    pg=await novo(lg="{tem:['a_corda']}",reduced_motion='reduce');await pg.click('nav [data-v=lango]');await pg.click('[data-a=pulo]');assert await pg.inner_text('#fala')
     # widget: imagens saem nas 5 fases, com qualquer roupa
     for n in[0,2,6,12,24]:
       pg=await novo(lg="{sem:Object.fromEntries([...Array("+str(n)+")].map((_,i)=>['s'+i,1])),visto:4,tem:['bone','capa'],usa:{cabeca:'bone',costas:'capa'}}");u=await pg.evaluate("async()=>[(await window._t.WG.arte('chama')).length,(await window._t.WG.arte('relax')).length]");assert min(u)>8000,u

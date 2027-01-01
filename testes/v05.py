@@ -23,7 +23,7 @@ async def main():
       await pg.reload();await pg.wait_for_selector('nav');assert not await pg.locator('dialog[open] [data-a=tourSim]').count()
     pg=await novo("{tour:''}");await pg.click('[data-a=tourNao]');await limpa(pg);await pg.click('nav [data-v=perfil]');await pg.click('[data-a=tour][data-v=lango]');await pg.click('[data-t=vai]');await pg.click('[data-t=volta]');await pg.click('[data-t=sai]');assert await S(pg,'window._t.tela')=='perfil'
     # loja
-    G={'cabelo':'visual','cabeca':'visual','rosto':'visual','pele':'visual','corpo':'roupa','baixo':'roupa','pes':'roupa','pulso':'roupa','costas':'roupa','maos':'maos','pet':'pet','fundo':'cena','objeto':'cena','ceu':'cena','aura':'festa','moldura':'festa','festa':'festa','acao':'acao'}
+    G={'cabelo':'visual','cabeca':'visual','rosto':'visual','bochecha':'visual','pele':'visual','corpo':'roupa','baixo':'roupa','pes':'roupa','pulso':'roupa','costas':'roupa','maos':'maos','pet':'pet','fundo':'cena','objeto':'cena','ceu':'cena','aura':'festa','moldura':'festa','festa':'festa','acao':'acao'}
     async def lugar(pg,s):
       await pg.click(f':is([data-a=grupo],[data-a=lojaG])[data-v={G[s]}]')
       if await pg.locator(f'[data-a=slot][data-v={s}]').count():await pg.click(f'[data-a=slot][data-v={s}]')
