@@ -40,10 +40,8 @@ async def main():
       for _ in range(90):
         t=await pg.evaluate("()=>window._t.tela")
         if t!='treino':break
-        await pg.evaluate("()=>{const a=window._t.S.atual,q=window._t.fila(a.s);q.forEach(z=>{if(z.k==='ex'){for(let x=0;x<a.s.itens[z.n].series;x++)a.feito[z.n][x]=a.s.itens[z.n].alvo}});a.i=q.length-1;window._t.S=window._t.S;window._t.ir('inicio');document.querySelector('[data-a=continuar]').click()}");await pg.wait_for_timeout(60)
-        if await pg.locator('[data-a=tpula]').count():
-          await pg.click('[data-a=tpula]')
-          if await pg.locator('dialog[open] [data-a=pulaS]').count():await pg.click('[data-a=pulaS]')
+        await pg.evaluate("()=>{const a=window._t.S.atual,q=window._t.fila(a.s);q.forEach(z=>{if(z.k==='ex'){a.ok['ex'+z.n]=1;for(let x=0;x<a.s.itens[z.n].series;x++)a.feito[z.n][x]=a.s.itens[z.n].alvo}});a.i=q.length-1;window._t.S=window._t.S;window._t.ir('inicio');document.querySelector('[data-a=continuar]').click()}");await pg.wait_for_timeout(60)
+        if await pg.locator('[data-a=inicia]').count():await pg.evaluate('PULA()')
       await pg.click('[data-a=fOk]')
     await faz(pg);p1=await S(pg,'PREMIO.saldo(l)');assert await S(pg,"s.hist.length===1&&s.hist[0].rot==='r2'&&s.hist[0].ok"),await S(pg,'JSON.stringify(s.hist)')
     await pg.evaluate("()=>window._t.ir('inicio')");await limpa(pg);await foto(pg,'ini2');assert '1 de 5 dias' in await pg.inner_text('.sSem')

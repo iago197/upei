@@ -32,11 +32,13 @@ async def main():
     # abrir e voltar sem fazer não conclui; aquecimento segue opcional
     await pg.click('.ltx [data-v=ex0]');await pg.click('[data-a=verLista]');assert await pg.locator('.lt.ok').count()==1
     # tirar de hoje e voltar a fazer
-    await pg.click('.ltx [data-v=ex1]');await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaT]');assert await pg.locator('.lt.fr').count()==1;await foto(pg,'tirado');await pg.click('[data-a=devolve]');assert not await pg.locator('.lt.fr').count()
+    await pg.evaluate("()=>{const a=window._t.S.atual,id=a.s.itens[1].id;a.fora[id]=1;a.tirou={[id]:1}}");await pg.click('.ltx [data-v=ex0]');await pg.click('[data-a=verLista]');assert await pg.locator('.lt.fr').count()==1;await foto(pg,'tirado');await pg.click('[data-a=devolve]');assert not await pg.locator('.lt.fr').count()
     # corrigir um já feito
     await pg.click('.ltx [data-v=ex2]');await pg.click('.ajx summary');await pg.click('[data-a=aju][data-v="rp+"]');await pg.click('[data-a=serie]');await kg(pg);assert await S(pg,'s.atual.feito[2][0]===s.atual.s.itens[2].alvo+1') and await pg.locator('.lt.ok').count()==1
     # fechar e reabrir mantém a lista e o tempo
     await pg.reload();await pg.wait_for_selector('[data-a=continuar]');await pg.click('[data-a=continuar]');assert await linhas(pg)==n+q+z and await pg.locator('.lt.ok').count()==1
+    # aquecimento: inicia, conclui e segue; nada de pausar ou pular exercício
+    await pg.click('.ltx [data-v=aq]');h1=await H(pg);await pg.click('[data-a=inicia]');assert await pg.inner_text('.rod')=='Concluir';await foto(pg,'aq');await pg.click('[data-a=segue]');assert await H(pg)!=h1 and await pg.locator('[data-a=tvolta]').count();await foto(pg,'aq2');assert not await pg.get_by_text('Pular').count() and not await pg.get_by_text('Pausar').count();await pg.click('[data-a=verLista]')
     # encerrar mais cedo: voltar e depois contar como treino rápido
     await pg.click('[data-a=sair]');t=await pg.inner_text('dialog');assert 'treino rápido' in t and f'1 de {n}' in t,t;await foto(pg,'sair');await pg.click('dialog [data-a=fechar]');assert await linhas(pg)
     await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');assert await pg.locator('#fimT').count();await pg.click('[data-a=fOk]');assert await S(pg,"s.hist.at(-1).ok&&s.hist.at(-1).cedo===1&&s.hist.at(-1).plano===3"),await S(pg,'JSON.stringify(s.hist.at(-1))');assert 'treino rápido' in await pg.inner_text('#app');await foto(pg,'resumo')

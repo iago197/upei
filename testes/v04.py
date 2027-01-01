@@ -24,7 +24,7 @@ async def main():
         t=await S(pg,'window._t.tela')
         if t==ate or t!='treino':return
         d=await S(pg,'window._t.fila(s.atual.s)[s.atual.i]')
-        if d['k'] in('aq','fi'):await pg.click('[data-a=tpula]')
+        if d['k'] in('aq','fi'):await pg.evaluate('PULA()')
         elif d['k']=='desc':
           if foto and d['x']==1 and d['n']==0:await f(pg,'descanso')
           await pg.click('[data-a=segue]')
@@ -42,7 +42,7 @@ async def main():
     await anda(1,'22,5');await f(pg,'fim');await pg.get_by_text('Difícil demais').click();await f(pg,'fim2');await pg.get_by_text('Na medida').click();await pg.click('[data-a=fOk]');await f(pg,'resumo');assert await S(pg,'s.hist[0].itens.some(i=>i.kg===22.5)');assert await pg.locator('.mdn').count()
     # troca de verdade no meio do treino, fechar na tela final e voltar horas depois
     p2=pg;pg=await novo();await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
-    while await pg.locator('[data-a=trocar]').count()==0:await pg.click('[data-a=tpula]')
+    while await pg.locator('[data-a=trocar]').count()==0:await pg.evaluate('PULA()')
     await pg.fill('#kg','700');await pg.click('[data-a=serie]');assert '600' in await pg.inner_text('#erK')
     await pg.click('[data-a=trocar]');v=await pg.locator('.tr3 button').last.get_attribute('data-v');await pg.locator('.tr3 button').last.click();assert await S(pg,'s.atual.s.itens[0].id')==v;assert await pg.locator('dialog[open]').count()==0
     await anda();await pg.reload();await pg.wait_for_selector('[data-a=continuar]');await pg.clock.fast_forward(13*3600000);await pg.evaluate("()=>window._t.ir('inicio')");assert await S(pg,'s.hist[0].ok===true&&Object.keys(s.carga).length>2')

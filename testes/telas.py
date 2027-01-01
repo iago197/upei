@@ -57,7 +57,7 @@ async def main():
         d=await pg.evaluate("()=>{const a=window._t.S.atual;return window._t.fila(a.s)[a.i]}")
         if parar and d['k']==parar:return False
         if fotos and d['k'] not in vis and (d['k']!='desc'):vis.add(d['k']);await foto(pg,'treino_'+d['k'])
-        if d['k'] in('aq','fi'):await pg.click('[data-a=tpula]')
+        if d['k'] in('aq','fi'):await pg.evaluate('PULA()')
         elif d['k']=='ex':
           if await pg.locator('[data-a=serie]').count():await pg.click('[data-a=mais]');await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
           else:

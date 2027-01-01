@@ -24,15 +24,13 @@ async def main():
     # A6: toque sem querer volta ao treino; fechar a folha encerra
     async def treina(x='{}'):
       pg=await novo(x);await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]')
-      while await S(pg,'window._t.fila(s.atual.s)[s.atual.i].k')!='ex':await pg.click('[data-a=tpula]')
+      while await S(pg,'window._t.fila(s.atual.s)[s.atual.i].k')!='ex':await pg.evaluate('PULA()')
       return pg
     pg=await treina();r=await S(pg,'JSON.stringify(s.r)');i=await S(pg,'s.atual.i');await pg.click('[data-a=mal]');await pg.click('[data-a=mal1]');assert '192' in await pg.inner_text('dialog') and await est(pg)=='vermelho';await pg.click('[data-a=toca]');await pg.click('[data-a=malSim]');assert await S(pg,'JSON.stringify(s.r)')==r and await S(pg,'s.atual.i')==i and not await S(pg,'s.atual.mal');assert await S(pg,"window._t.tela")=='treino'
     await pg.click('[data-a=mal]');await pg.click('[data-a=mal1]');await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);assert not await S(pg,'s.atual') and await est(pg)=='vermelho'
     # B8: só a série, mais tarde e tirar de hoje
     pg=await treina();N=await S(pg,'s.atual.s.itens.map(i=>i.id)');await pg.fill('#kg','22,25');await pg.click('[data-a=serie]');assert '22,25 kg' in await pg.inner_text('.px');await pg.click('[data-a=segue]');assert await pg.input_value('#kg')=='22,25' and 'com a barra' in await pg.inner_text('.kg')
-    await pg.click('[data-a=tpula]');await pg.click('dialog [data-a=verLista]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].x')==2
-    await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaT]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].id')==N[1]
-    await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaS]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].x')==2
+    await pg.click('#app [data-a=verLista]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].x')==2
     vis=[]
     for _ in range(120):
       if await S(pg,'window._t.tela')!='treino':break
@@ -40,8 +38,9 @@ async def main():
       if z['k']=='ex':
         vis.append((z['id'],z['x']));await pg.click('[data-a=serie]')
         if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
-      else:await pg.click('[data-a=segue]' if z['k']=='desc' else '[data-a=tpula]')
-    assert vis[-1][0]==N[-1] and N[0] not in [v[0] for v in vis],vis
+      elif z['k']=='desc':await pg.click('[data-a=segue]')
+      else:await pg.evaluate('PULA()')
+    assert vis[-1][0]==N[-1] and (N[0],1) not in vis and (N[0],2) in vis,vis
     await pg.click('[data-a=fDor][data-v="2"]');assert 'deu para seguir' in await pg.inner_text('#app');await pg.click('[data-a=fDor][data-v="0"]');await pg.click('[data-a=fOk]');assert await S(pg,'s.hist.at(-1).ok')
     # A5: apagar registro e desfazer
     pg=await novo("{corpo:[{d:'2027-01-01',peso:80},{d:'2027-01-03',peso:79}]}");await pg.click('nav [data-v=evolucao]');await pg.click('[data-a=registros]');await pg.locator('[data-a=regX]').first.click();assert await S(pg,'s.corpo.length')==1;await pg.click('[data-a=desfazReg]');assert await S(pg,'s.corpo.map(x=>x.peso).join()')=='80,79'
@@ -104,7 +103,7 @@ async def main():
     assert len(set(V))==N and await pg.locator('#fimT').count();await pg.click('[data-a=fOk]');assert await S(pg,'s.hist.at(-1).ok&&s.hist.at(-1).itens.every(i=>i.feito.length===i.series)')
     await pg.evaluate("()=>window._t.ir('perfil')");await pg.click('[data-a=modo][data-v=serie]');assert await S(pg,'s.modoT')=='serie'
     # fez menos, deixou para depois e tirou de hoje
-    pg=await novo("{modoT:'ex',r:{...s.r,extras:'nada'}}");await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]');await pg.click('[data-a=tpula]');assert not await pg.locator('[data-a=pulaS]').count();await pg.click('dialog [data-a=fechar]')
+    pg=await novo("{modoT:'ex',r:{...s.r,extras:'nada'}}");await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]');assert not await pg.get_by_text('Pular').count()
     await pg.click('.ajx summary');assert await pg.locator('.ajx[open]').count();await pg.click('[data-a=aju][data-v="sr-"]');await pg.click('[data-a=aju][data-v="rp+"]');await pg.click('[data-a=serie]')
     if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
     assert await S(pg,'s.atual.feito[0].length===s.atual.s.itens[0].series-1&&s.atual.feito[0][0]===s.atual.s.itens[0].alvo+1')

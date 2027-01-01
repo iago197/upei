@@ -31,7 +31,7 @@ async def main():
       if await pg.locator('[data-a=serie]').count():assert not await pg.locator('#kg').count();await pg.click('[data-a=serie]')
       elif await pg.locator('[data-a=segue]').count():await pg.click('[data-a=segue]')
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
-      else:await pg.click('[data-a=tpula]')
+      else:await pg.evaluate('PULA()')
     await pg.click('[data-a=fOk]');assert await S(pg,"(h=>h.ok&&h.plano===3&&h.nome==='Treino rápido')(s.hist.at(-1))");assert await S(pg,"PREMIO.avanco(l)")>=1;await pg.click('[data-a=ir][data-v=inicio]');await limpa(pg);assert '2 de 3' in await pg.inner_text('.sSem')
     w=await pg.evaluate("()=>window._t.WG.dias()");assert w[0]['k']=='feito' and w[0]['t']=='Concluído!' and w[1]['k']=='livre' and w[1]['t']=='Dia de folga',w[:2];assert len(w)==14
     # já treinou hoje: vem leve; doença: não monta

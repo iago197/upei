@@ -30,7 +30,7 @@ async def main():
       elif await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]')
       elif await pg.locator('[data-a=segue]').count():await pg.click('[data-a=segue]')
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
-      else:await pg.click('[data-a=tpula]')
+      else:await pg.evaluate('PULA()')
     await pg.click('[data-a=fOk]');assert await pg.locator('.ft-fogos').count();await pg.wait_for_timeout(300);await f(pg,'fim')
     for tm in['sertao','fliper']:
       pg=await novo(lg="{pg:{a:400},sem:{a:1,b:1},visto:1,tem:['caramelo','ouro'],usa:{pet:'caramelo',moldura:'ouro'},pre:['caramelo']}",tema=tm,w=320 if tm=='fliper' else 390);await limpa(pg);assert await S(pg,"PREMIO.saldo(l)>=400&&!l.tem.includes('ouro')&&!l.usa.moldura");await pg.evaluate("()=>window._t.ir('loja')");assert 'molduras' in await pg.inner_text('#app');assert await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth");await f(pg,tm,full_page=True)

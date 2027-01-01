@@ -44,7 +44,7 @@ async def main():
       elif await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]')
       elif await pg.locator('[data-a=segue]').count():await pg.click('[data-a=segue]')
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
-      else:await pg.click('[data-a=tpula]')
+      else:await pg.evaluate('PULA()')
     await pg.click('[data-a=fOk]');await limpa(pg);await pg.screenshot(path='/tmp/w_resumo.png',full_page=True);t=await pg.inner_text('#app');assert av==1,av;assert await S(pg,"Object.values(s.carga).some(c=>c.kg===12.5)");assert 'Primeiro treino' in t and 'Próximo treino: ' in t,t
     # gravação: cópia corrompida cai para a anterior; memória cheia avisa
     pg=await novo(lg="{nome:'Zé'}");await limpa(pg);await pg.reload();await pg.wait_for_selector('nav');await pg.evaluate("()=>localStorage.setItem('treino.estado','{\"r\":{\"no')");await pg.reload();await pg.wait_for_selector('nav');assert await S(pg,'l.nome')=='Zé'

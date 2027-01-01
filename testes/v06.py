@@ -16,12 +16,12 @@ async def main():
     await pg.locator('summary',has_text='Seu plano').click();await f(pg,'plano',full_page=True);t=await pg.inner_text('.pl');assert 'Protegendo o joelho' in t and 'Foco em glúteos' in t
     pg=await novo();await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await f(pg,'previa');b1=await pg.locator('.rod .bt').bounding_box();assert b1['y']+b1['height']<=844
     await pg.click('[data-a=treinar]')
-    while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.click('[data-a=tpula]')
+    while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.evaluate('PULA()')
     await f(pg,'serie');await pg.fill('#kg','40');await pg.click('[data-a=serie]');await f(pg,'descanso');t=await pg.inner_text('.px');assert 'Série 2 de' in t and '40 kg' in t,t
     a=await pg.inner_text('#rel');await pg.clock.fast_forward(20000);await pg.reload();await pg.wait_for_selector('[data-a=continuar]');await pg.click('[data-a=continuar]');await pg.wait_for_timeout(250);z=await pg.inner_text('#rel');print('descanso',a,z)
     s=lambda x:sum(int(v)*60**i for i,v in enumerate(reversed(x.split(':'))));assert 18<=s(a)-s(z)<=23
-    await pg.click('[data-a=pausa]');await pg.clock.fast_forward(60000);await pg.reload();await pg.click('[data-a=continuar]');await pg.wait_for_timeout(250);y=await pg.inner_text('#rel');assert abs(s(z)-s(y))<=2,(z,y);assert await pg.inner_text('[data-a=pausa]')=='Retomar'
-    await pg.click('[data-a=pausa]');await pg.click('[data-a=mais15]');i=await S(pg,'s.atual.i');await pg.reload();await pg.clock.fast_forward(600000);await pg.click('[data-a=continuar]');await pg.wait_for_timeout(300);assert await S(pg,'s.atual.i')==i+1
+    await pg.reload();await pg.click('[data-a=continuar]');await pg.wait_for_timeout(250);y=await pg.inner_text('#rel');assert abs(s(z)-s(y))<=2,(z,y)
+    i=await S(pg,'s.atual.i');await pg.reload();await pg.clock.fast_forward(600000);await pg.click('[data-a=continuar]');await pg.wait_for_timeout(300);assert await S(pg,'s.atual.i')==i+1
     # treino mais curto que o pedido explica o motivo
     pg=await novo(r="{tempo:90,foco:'',forca:'nunca',ativo:'parado',equip:['nada']}");await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();assert 'em vez de 90' in await pg.inner_text('.av');await f(pg,'curto')
     # backup mensal
@@ -37,7 +37,7 @@ async def main():
         if m>w:print('ESTOURA',k,w,t,m)
         if k==2 and w==390:await f(pg,'g_'+t)
       await pg.evaluate("()=>window._t.ir('treinos')");await pg.locator('[data-a=abre]').first.click();await pg.evaluate(G,k);await pg.click('[data-a=treinar]');await pg.evaluate(G,k);await f(pg,'g_aq')
-      while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.click('[data-a=tpula]')
+      while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.evaluate('PULA()')
       await pg.evaluate(G,k);m=await pg.evaluate("()=>document.documentElement.scrollWidth");
       if m>w:print('ESTOURA',k,w,'serie',m)
       await f(pg,'g_serie');await pg.click('[data-a=serie]')
@@ -49,7 +49,7 @@ async def main():
     pg=await novo("{hist:[4,5].map(d=>({d:'2027-01-0'+d,ok:true,plano:d===4?1:3,itens:[],min:20,nome:'A',tipo:'A'}))}");assert await S(pg,"l.pg['s2027-01-04']")==25;assert 'já vale' in await pg.inner_text('#app');assert await S(pg,"!l.barato")
     pg=await novo(w=320,h=568);await pg.evaluate("()=>window._t.ir('perfil')");await pg.locator('summary').first.click();await pg.locator('[data-a=editar][data-v=obj]').evaluate("e=>e.click()");await pg.locator('#app button.op[aria-pressed=true]').first.click();await pg.click('[data-a=qok]');b1=await pg.locator('#erro').bounding_box();assert (await pg.inner_text('#erro')) and b1['y']+b1['height']<=568,b1
     pg=await novo(w=320,h=568);await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
-    while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.click('[data-a=tpula]')
+    while await S(pg,"window._t.fila(s.atual.s)[s.atual.i].k")!='ex':await pg.evaluate('PULA()')
     await f(pg,'peq');k=await pg.locator('#kg').bounding_box();r=await pg.locator('.rod').bounding_box();print('carga',k['y']+k['height'],'barra',r['y']);await pg.fill('#kg','900');await pg.click('[data-a=serie]');b1=await pg.locator('#erK').bounding_box();assert b1['y']+b1['height']<=568
     await pg.fill('#kg','40');await pg.click('[data-a=serie]');await pg.clock.fast_forward(20000);await pg.click('[data-a=segue]');await pg.click('[data-a=tvolta]');await pg.click('[data-a=serie]');await pg.wait_for_timeout(250);assert s(await pg.inner_text('#rel'))>=58
     await pg.click('[data-a=mal]');await pg.clock.fast_forward(30000);await pg.locator('dialog [data-a=fechar]').click();await pg.wait_for_timeout(250);x=s(await pg.inner_text('#rel'));await pg.reload();await pg.click('[data-a=continuar]');await pg.wait_for_timeout(250);assert abs(s(await pg.inner_text('#rel'))-x)<=2

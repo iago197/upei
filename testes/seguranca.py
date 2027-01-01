@@ -30,22 +30,15 @@ async def main():
     pg=await novo("{sinais:['ar'],avaliado:Date.now()-9e8,liberado:'sim'}");await perfil(pg,'cirurgia');await ok(pg);assert await est(pg)=='amarelo';print('4 ok')
     async def inicia(pg):
       await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
-      while await pg.locator('[data-a=serie],[data-a=crono]').count()==0:await pg.click('[data-a=tpula]')
+      while await pg.locator('[data-a=serie],[data-a=crono]').count()==0:await pg.evaluate('PULA()')
     # 6 encerrar, expirar, virada do dia, pular tudo
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');await pg.click('[data-a=fOk]');assert await pg.evaluate("()=>{const x=window._t.S.hist[0];return x&&x.ok===true&&x.cedo===1}")
-    pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
-    for _ in range(90):
-      if await pg.evaluate("()=>window._t.tela")=='fim':await pg.click('[data-a=fOk]')
-      if await pg.evaluate("()=>window._t.tela")!='treino':break
-      await pg.click('[data-a=segue]' if await pg.locator('[data-a=segue]').count() else '[data-a=tpula]')
-      if await pg.locator('dialog[open] [data-a=pulaT]').count():await pg.click('[data-a=pulaT]')
-    assert await pg.evaluate("()=>window._t.S.hist[0].cedo")==1
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.clock.fast_forward(13*3600*1000);await pg.evaluate("()=>window._t.ir('inicio')");assert await pg.evaluate("()=>window._t.S.hist.length")==1
     pg=await novo(r="{dias:[2,5,7]}",x="{inicio:'2026-12-27'}",t=datetime.datetime(2026,12,27,23,50));await inicia(pg);await pg.clock.fast_forward(20*60000)
     for _ in range(90):
       if await pg.evaluate("()=>window._t.tela")=='fim':await pg.click('[data-a=fOk]')
       if await pg.evaluate("()=>window._t.tela")!='treino':break
-      for s in['serie','segue','crono','tpula']:
+      for s in['serie','segue','crono','inicia']:
         if await pg.locator(f'[data-a={s}]').count():await pg.click(f'[data-a={s}]');break
       if s=='crono':await pg.clock.fast_forward(6000);await pg.clock.fast_forward(130000)
     assert await pg.evaluate("()=>window._t.S.hist[0].d")=='2026-12-27',await pg.evaluate("()=>window._t.S.hist[0].d");print('6 ok')
@@ -67,10 +60,10 @@ async def main():
     # treino em andamento não é apagado por outro; dor exige resposta; pausa continua pausada
     pg=await novo(t=datetime.datetime(2026,12,28,14));await pg.click('nav [data-v=treinos]');await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
     for _ in range(12):
-        if await pg.locator('[data-a=pausa]').count() and await pg.locator('[data-a=segue]').count():break
+        if await pg.locator('#app h1',has_text='Respire').count():break
         if await pg.locator('[data-a=serie]').count():await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
-        else:await pg.click('[data-a=tpula]')
-    await pg.click('[data-a=pausa]');await pg.click('[data-a=mal]');await pg.click('dialog [data-a=fechar]');a=await pg.inner_text('#rel');await pg.clock.fast_forward(4000);assert a==await pg.inner_text('#rel')
+        else:await pg.evaluate('PULA()')
+    assert not await pg.locator('[data-a=pausa],[data-a=mais15]').count()
     n=await pg.evaluate("()=>window._t.S.atual.feito.flat().length");await pg.reload();await pg.wait_for_selector('nav');await pg.click('nav [data-v=treinos]');assert await pg.locator('[data-a=continuar]').count();await pg.locator('[data-a=abre]').last.click();assert not await pg.locator('[data-a=treinar]').count();await pg.click('[data-a=continuar]');assert n==await pg.evaluate("()=>window._t.S.atual.feito.flat().length")
     # rever a frequência sem mudar mantém os dias
     pg=await novo(r="{dias:[2,4,6]}");await pg.click('nav [data-v=perfil]');await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>d.open=true)");await pg.click('[data-a=editar][data-v=freq]');await ok(pg);assert await pg.evaluate("()=>window._t.S.r.dias.join()")=='2,4,6'

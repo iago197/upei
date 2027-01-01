@@ -272,3 +272,5 @@ nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellip
 @media(max-width:345px){.ltx .mini{width:56px}.lt{gap:9px;padding:8px 4px}}
 .g2 .cabT .topo{flex-wrap:wrap}
 .chaves{display:flex;flex-wrap:wrap}.chave{flex:1 1 130px}
+.acs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:10px}.g2 .acs{grid-auto-flow:row}
+.enc{display:block;width:100%;min-height:50px;margin:0 0 10px;border:2px solid var(--per);border-radius:var(--r1);color:var(--per);font-weight:700;text-align:center}.mb{min-height:44px;padding:6px 14px;border:1px solid var(--ln);border-radius:var(--r1);background:var(--bg)}

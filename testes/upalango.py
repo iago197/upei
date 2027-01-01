@@ -25,7 +25,7 @@ async def main():
         if not a and await pg.locator('.gan1').count():a=1;await f(pg,'7ex')
         await pg.click('[data-a=segue]')
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(90000)
-      else:await pg.click('[data-a=tpula]')
+      else:await pg.evaluate('PULA()')
     await f(pg,'8resumo');g=await S(pg,'l.pg');print(g);assert g['s2026-12-28']==25 and g['t2027-01-01']>=11;assert await S(pg,'l.visto')==1 and 'evoluiu' in await pg.inner_text('#app');await pg.click('[data-a=ir]');await f(pg,'9ini')
     await pg.reload();await pg.wait_for_selector('nav');assert await S(pg,'l.usa.cabeca')=='bone'
     pg=await novo('sertao',lg="{pg:{a:900},sem:{a:1,b:1,c:1,d:1,e:1,f:1,g:1},visto:2,tem:['couro','gibao','caatinga','tenis'],usa:{cabeca:'couro',corpo:'gibao',fundo:'caatinga',pes:'tenis'}}");await f(pg,'ainis');await pg.evaluate("()=>window._t.ir('loja')");await f(pg,'bser');await pg.click(':is([data-a=grupo],[data-a=lojaG])[data-v=roupa]');await pg.evaluate("()=>document.querySelector('.loja').scrollIntoView()");await f(pg,'cloja')
