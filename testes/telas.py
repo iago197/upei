@@ -5,7 +5,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--allow-file-access-from-files'])
     async def nova(**k):
-      c=await b.new_context(viewport={'width':390,'height':844},locale='pt-BR',timezone_id='America/Sao_Paulo',**k);pg=await c.new_page();pg.erros=[]
+      c=await b.new_context(viewport={'width':390,'height':844},locale='pt-BR',timezone_id='America/Sao_Paulo',**k);pg=await c.new_page();await pg.add_init_script(path='/home/claude/upei/testes/ordem.js');pg.erros=[]
       pg.on('pageerror',lambda e:pg.erros.append(str(e)));pg.on('console',lambda m:m.type=='error' and pg.erros.append(m.text));await pg.clock.install();await pg.goto(U);await pg.wait_for_selector('h1');return pg
     n=[0]
     async def foto(pg,t): n[0]+=1;await pg.evaluate("()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))");await pg.screenshot(path=f'{O}/{n[0]:02d}_{t}.png')

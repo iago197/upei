@@ -634,3 +634,13 @@ Julgamento da equipe, a ser conferido por profissional de educação física.
 **Meta.** É escolhida em dias, de 1 a 7. Cada dia conta uma vez, com uma rotina, com duas ou com uma atividade.
 
 **Atividades.** Corrida, ciclismo, natação e outras são só registro. Contam a partir de 10 minutos e não entram no limite por músculo.
+
+### 4.12 Versão 0.15, medalhas [J]
+- Degrau por degrau conta no máximo uma subida por dia. Tempo de casa soma até 90 min por dia, entre treinos e atividades.
+
+### 4.13 Versão 0.16, ordem livre e treino encerrado mais cedo [J]
+- A pessoa faz os exercícios na ordem que quiser. A ordem do plano (mais exigentes primeiro) segue como sugestão.
+- Treino encerrado mais cedo conta como concluído (treino rápido) a partir de uma série feita. Vale para o dia, a meta e as medalhas. Deixa de valer a regra dos 60% das séries.
+- Exercício incompleto em treino rápido não entra na progressão: não conta como falha nem como avanço. A carga usada fica salva.
+- Com menos de 60% das séries feitas, o treino é marcado como rápido, mesmo que a pessoa tenha tirado os outros exercícios da lista.
+- Treino esquecido aberto por 12 horas só conta se todos os exercícios estiverem concluídos.

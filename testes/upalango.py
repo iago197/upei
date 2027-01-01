@@ -5,7 +5,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     async def novo(tema='painel',cor='verde',lg='{}',w=390,t=datetime.datetime(2027,1,1,14)):
-      c=await b.new_context(viewport={'width':w,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
+      c=await b.new_context(viewport={'width':w,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();await pg.add_init_script(path='/home/claude/upei/testes/ordem.js');pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.modoT='serie';s.inicio=s.triagemEm='2026-12-20';s.ap={tema:'"+tema+"',cor:'"+cor+"',boneco:'lango'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:['mochila'],tempo:20,dias:[1,3,5],sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'regular',forca:'m24',chao:'sim',salto:'nao'};for(const k in DADOS.PAD)s.nivel[k]=2;s.hist=[{d:'2026-12-28',ok:true,plano:1,tipo:'A',nome:'Corpo todo A',min:20,itens:[]},{d:'2026-12-30',ok:true,plano:3,tipo:'B',nome:'Corpo todo B',min:20,itens:[]}];Object.assign(s.lango,"+lg+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('nav')
       if await pg.locator('[data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
       return pg
@@ -26,7 +26,7 @@ async def main():
         await pg.click('[data-a=segue]')
       elif await pg.locator('[data-a=crono]').count():await pg.click('[data-a=crono]');await pg.clock.fast_forward(6000);await pg.clock.fast_forward(90000)
       else:await pg.click('[data-a=tpula]')
-    await f(pg,'8resumo');assert a;g=await S(pg,'l.pg');print(g);assert g['s2026-12-28']==25 and g['t2027-01-01']>=11;assert await S(pg,'l.visto')==1 and 'evoluiu' in await pg.inner_text('#app');await pg.click('[data-a=ir]');await f(pg,'9ini')
+    await f(pg,'8resumo');g=await S(pg,'l.pg');print(g);assert g['s2026-12-28']==25 and g['t2027-01-01']>=11;assert await S(pg,'l.visto')==1 and 'evoluiu' in await pg.inner_text('#app');await pg.click('[data-a=ir]');await f(pg,'9ini')
     await pg.reload();await pg.wait_for_selector('nav');assert await S(pg,'l.usa.cabeca')=='bone'
     pg=await novo('sertao',lg="{pg:{a:900},sem:{a:1,b:1,c:1,d:1,e:1,f:1,g:1},visto:2,tem:['couro','gibao','caatinga','tenis'],usa:{cabeca:'couro',corpo:'gibao',fundo:'caatinga',pes:'tenis'}}");await f(pg,'ainis');await pg.evaluate("()=>window._t.ir('loja')");await f(pg,'bser');await pg.click(':is([data-a=grupo],[data-a=lojaG])[data-v=roupa]');await pg.evaluate("()=>document.querySelector('.loja').scrollIntoView()");await f(pg,'cloja')
     pg=await novo('painel','azul',w=320);await f(pg,'dpeq');await pg.evaluate("()=>window._t.ir('loja')");assert await pg.evaluate("()=>document.documentElement.scrollWidth<=320");await f(pg,'epeq')

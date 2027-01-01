@@ -7,7 +7,7 @@ async def main():
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);ab=[]
     async def novo(x='{}',lg='{}',t=D(2027,1,6,14),w=390,h=844,cru=0):
       while ab:await ab.pop().close()
-      c=await b.new_context(viewport={'width':w,'height':h},timezone_id='America/Sao_Paulo',accept_downloads=True);ab.append(c);pg=await c.new_page();pg.set_default_timeout(9000);pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
+      c=await b.new_context(viewport={'width':w,'height':h},timezone_id='America/Sao_Paulo',accept_downloads=True);ab.append(c);pg=await c.new_page();await pg.add_init_script(path='/home/claude/upei/testes/ordem.js');pg.set_default_timeout(9000);pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       if cru:return pg
       await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.tour='visto';s.modoT='serie';s.ap={tema:'painel',cor:'verde',boneco:'lango'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:[...DADOS.PRESETS.completa[1]],tempo:45,dias:[1,3,5],verPeso:'sim',altura:178,peso:80,sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'muito',forca:'mais',chao:'sim',salto:'nao'};s.hist=[{d:'2027-01-04',ok:true,plano:1,tipo:'A',nome:'Corpo todo',min:32,itens:[]}];Object.assign(s,"+x+");Object.assign(s.lango,"+lg+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('h1');await limpa(pg);return pg
     async def limpa(pg):
@@ -30,8 +30,8 @@ async def main():
     await pg.click('[data-a=mal]');await pg.click('[data-a=mal1]');await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);assert not await S(pg,'s.atual') and await est(pg)=='vermelho'
     # B8: só a série, mais tarde e tirar de hoje
     pg=await treina();N=await S(pg,'s.atual.s.itens.map(i=>i.id)');await pg.fill('#kg','22,25');await pg.click('[data-a=serie]');assert '22,25 kg' in await pg.inner_text('.px');await pg.click('[data-a=segue]');assert await pg.input_value('#kg')=='22,25' and 'com a barra' in await pg.inner_text('.kg')
-    await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaD]');assert N[1:2]==[await S(pg,'window._t.fila(s.atual.s)[s.atual.i].id')];assert (await S(pg,'s.atual.s.itens.map(i=>i.id)'))==N[1:]+N[:1] and await S(pg,'s.atual.feito.at(-1).length')==1
-    await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaT]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].id')==N[2]
+    await pg.click('[data-a=tpula]');await pg.click('dialog [data-a=verLista]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].x')==2
+    await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaT]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].id')==N[1]
     await pg.click('[data-a=tpula]');await pg.click('[data-a=pulaS]');assert await S(pg,'window._t.fila(s.atual.s)[s.atual.i].x')==2
     vis=[]
     for _ in range(120):
@@ -41,7 +41,7 @@ async def main():
         vis.append((z['id'],z['x']));await pg.click('[data-a=serie]')
         if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
       else:await pg.click('[data-a=segue]' if z['k']=='desc' else '[data-a=tpula]')
-    assert vis[-1][0]==N[0] and (N[0],1) not in vis and (N[0],2) in vis,vis
+    assert vis[-1][0]==N[-1] and N[0] not in [v[0] for v in vis],vis
     await pg.click('[data-a=fDor][data-v="2"]');assert 'deu para seguir' in await pg.inner_text('#app');await pg.click('[data-a=fDor][data-v="0"]');await pg.click('[data-a=fOk]');assert await S(pg,'s.hist.at(-1).ok')
     # A5: apagar registro e desfazer
     pg=await novo("{corpo:[{d:'2027-01-01',peso:80},{d:'2027-01-03',peso:79}]}");await pg.click('nav [data-v=evolucao]');await pg.click('[data-a=registros]');await pg.locator('[data-a=regX]').first.click();assert await S(pg,'s.corpo.length')==1;await pg.click('[data-a=desfazReg]');assert await S(pg,'s.corpo.map(x=>x.peso).join()')=='80,79'
@@ -104,7 +104,7 @@ async def main():
     assert len(set(V))==N and await pg.locator('#fimT').count();await pg.click('[data-a=fOk]');assert await S(pg,'s.hist.at(-1).ok&&s.hist.at(-1).itens.every(i=>i.feito.length===i.series)')
     await pg.evaluate("()=>window._t.ir('perfil')");await pg.click('[data-a=modo][data-v=serie]');assert await S(pg,'s.modoT')=='serie'
     # fez menos, deixou para depois e tirou de hoje
-    pg=await novo("{modoT:'ex',r:{...s.r,extras:'nada'}}");await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]');a=await H(pg);await pg.click('[data-a=tpula]');assert not await pg.locator('[data-a=pulaS]').count();await pg.click('[data-a=pulaD]');assert await H(pg)!=a
+    pg=await novo("{modoT:'ex',r:{...s.r,extras:'nada'}}");await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]');await pg.click('[data-a=tpula]');assert not await pg.locator('[data-a=pulaS]').count();await pg.click('dialog [data-a=fechar]')
     await pg.click('.ajx summary');assert await pg.locator('.ajx[open]').count();await pg.click('[data-a=aju][data-v="sr-"]');await pg.click('[data-a=aju][data-v="rp+"]');await pg.click('[data-a=serie]')
     if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
     assert await S(pg,'s.atual.feito[0].length===s.atual.s.itens[0].series-1&&s.atual.feito[0][0]===s.atual.s.itens[0].alvo+1')

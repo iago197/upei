@@ -6,7 +6,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     async def novo(r='{}',x='{}',t=datetime.datetime(2026,12,28,14)):
-      c=await b.new_context(viewport={'width':390,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
+      c=await b.new_context(viewport={'width':390,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();await pg.add_init_script(path='/home/claude/upei/testes/ordem.js');pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{window._av=[];NATIVO.lembretes=async r=>{_av.push(r?1:0)}}")
       await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.modoT='serie';s.inicio=s.triagemEm='2026-12-20';s.r={extras:'ambos',..."+R+",..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=2;Object.assign(s,"+x+");window._t.S=s;window._t.ir('inicio')}");return pg
     est=lambda pg:pg.evaluate("()=>MOTOR.triagem(window._t.S.r).estado")
@@ -32,14 +32,14 @@ async def main():
       await pg.locator('[data-a=abre]').first.click();await pg.click('[data-a=treinar]')
       while await pg.locator('[data-a=serie],[data-a=crono]').count()==0:await pg.click('[data-a=tpula]')
     # 6 encerrar, expirar, virada do dia, pular tudo
-    pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');await pg.click('[data-a=fOk]');assert await pg.evaluate("()=>{const x=window._t.S.hist[0];return x&&x.ok===false}")
+    pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('[data-a=segue]');await pg.click('[data-a=sair]');await pg.click('[data-a=encerrar]');await pg.click('[data-a=fOk]');assert await pg.evaluate("()=>{const x=window._t.S.hist[0];return x&&x.ok===true&&x.cedo===1}")
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.click('dialog[open] [data-a=kgN]') if await pg.locator('dialog[open] [data-a=kgN]').count() else None
     for _ in range(90):
       if await pg.evaluate("()=>window._t.tela")=='fim':await pg.click('[data-a=fOk]')
       if await pg.evaluate("()=>window._t.tela")!='treino':break
       await pg.click('[data-a=segue]' if await pg.locator('[data-a=segue]').count() else '[data-a=tpula]')
       if await pg.locator('dialog[open] [data-a=pulaT]').count():await pg.click('[data-a=pulaT]')
-    assert await pg.evaluate("()=>window._t.S.hist[0].ok")==False
+    assert await pg.evaluate("()=>window._t.S.hist[0].cedo")==1
     pg=await novo();await inicia(pg);await pg.click('[data-a=serie]');await pg.clock.fast_forward(13*3600*1000);await pg.evaluate("()=>window._t.ir('inicio')");assert await pg.evaluate("()=>window._t.S.hist.length")==1
     pg=await novo(r="{dias:[2,5,7]}",x="{inicio:'2026-12-27'}",t=datetime.datetime(2026,12,27,23,50));await inicia(pg);await pg.clock.fast_forward(20*60000)
     for _ in range(90):

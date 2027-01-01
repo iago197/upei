@@ -7,7 +7,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     async def novo(tema='painel',cor='vermelho',r='{}',x='{}',w=390,t=datetime.datetime(2027,1,4,14)):
-      c=await b.new_context(viewport={'width':w,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
+      c=await b.new_context(viewport={'width':w,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();await pg.add_init_script(path='/home/claude/upei/testes/ordem.js');pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.modoT='serie';s.inicio=s.triagemEm='2026-12-01';s.ap={tema:'"+tema+"',cor:'"+cor+"',boneco:'neutro'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:[...DADOS.PRESETS.completa[1]],tempo:45,dias:[1,3,5],verPeso:'sim',altura:178,peso:85,sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'muito',forca:'mais',chao:'sim',salto:'nao',..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=3;Object.assign(s,"+x+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('nav')
       if await pg.locator('[data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
       return pg
