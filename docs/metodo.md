@@ -610,3 +610,11 @@ Revisão geral pelas equipes. Tudo abaixo é julgamento da equipe e precisa ser 
 **Dor no fim do treino.** Quatro respostas, que valem 0, 2, 5 e 8 na escala de 0 a 10.
 
 **Alerta de saúde.** Marcar um sinal de alerta trava o treino na hora, mesmo que o app seja fechado antes do fim das perguntas. "Toquei sem querer" desfaz o toque em mal-estar.
+
+### 4.10 Versão 0.13 [J]
+
+**Jeito de treinar.** A pessoa escolhe entre exercício por exercício e série por série. No primeiro, todas as séries são gravadas com o mesmo número de repetições, e o campo "Fiz diferente" corrige séries e repetições. As regras de progressão são as mesmas.
+
+**Aquecimento e alongamento.** São opcionais. Quando desligados, os minutos deles vão para os exercícios, dentro do tempo pedido.
+
+**Medidas.** Os pontos de medição seguem descrições usuais de antropometria: cintura no meio do caminho entre a última costela e o osso do quadril, abdômen no umbigo, quadril na parte mais larga.

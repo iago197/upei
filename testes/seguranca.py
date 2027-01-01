@@ -8,7 +8,7 @@ async def main():
     async def novo(r='{}',x='{}',t=datetime.datetime(2026,12,28,14)):
       c=await b.new_context(viewport={'width':390,'height':844},timezone_id='America/Sao_Paulo');pg=await c.new_page();pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       await pg.evaluate("()=>{window._av=[];NATIVO.lembretes=async r=>{_av.push(r?1:0)}}")
-      await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.inicio=s.triagemEm='2026-12-20';s.r={..."+R+",..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=2;Object.assign(s,"+x+");window._t.S=s;window._t.ir('inicio')}");return pg
+      await pg.evaluate("()=>{const s=window._t.S;s.tour='visto';s.modoT='serie';s.inicio=s.triagemEm='2026-12-20';s.r={extras:'ambos',..."+R+",..."+r+"};for(const k in DADOS.PAD)s.nivel[k]=2;Object.assign(s,"+x+");window._t.S=s;window._t.ir('inicio')}");return pg
     est=lambda pg:pg.evaluate("()=>MOTOR.triagem(window._t.S.r).estado")
     async def perfil(pg,q):await pg.click('nav [data-v=perfil]');await pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>d.open=true)");await pg.click(f'[data-a=editar][data-v={q}]')
     op=lambda pg,t:pg.locator('#app .op',has_text=t).first.click()

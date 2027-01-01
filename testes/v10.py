@@ -9,7 +9,7 @@ async def main():
       while ab:await ab.pop().close()
       c=await b.new_context(viewport={'width':w,'height':h},timezone_id='America/Sao_Paulo',accept_downloads=True);ab.append(c);pg=await c.new_page();pg.set_default_timeout(9000);pg.on('pageerror',lambda e:print('ERRO JS',e));await pg.clock.install(time=t);await pg.goto('file:///home/claude/upei/www/index.html');await pg.wait_for_selector('h1')
       if cru:return pg
-      await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.tour='visto';s.ap={tema:'painel',cor:'verde',boneco:'lango'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:[...DADOS.PRESETS.completa[1]],tempo:45,dias:[1,3,5],verPeso:'sim',altura:178,peso:80,sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'muito',forca:'mais',chao:'sim',salto:'nao'};s.hist=[{d:'2027-01-04',ok:true,plano:1,tipo:'A',nome:'Corpo todo',min:32,itens:[]}];Object.assign(s,"+x+");Object.assign(s.lango,"+lg+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('h1');await limpa(pg);return pg
+      await pg.evaluate("()=>{const s=window._t.S;s.inicio=s.triagemEm='2026-12-20';s.tour='visto';s.modoT='serie';s.ap={tema:'painel',cor:'verde',boneco:'lango'};s.r={nome:'Iago',faixa:'30',genero:'m',obj:['massa'],principal:'massa',foco:'',freq:3,equip:[...DADOS.PRESETS.completa[1]],tempo:45,dias:[1,3,5],verPeso:'sim',altura:178,peso:80,sinais:['nada'],cond:['nada'],cirurgia:'nao',emag:'nao',regioes:['nada'],ativo:'muito',forca:'mais',chao:'sim',salto:'nao'};s.hist=[{d:'2027-01-04',ok:true,plano:1,tipo:'A',nome:'Corpo todo',min:32,itens:[]}];Object.assign(s,"+x+");Object.assign(s.lango,"+lg+");window._t.S=s}");await pg.reload();await pg.wait_for_selector('h1');await limpa(pg);return pg
     async def limpa(pg):
       while await pg.locator('dialog[open] [data-a=fecharFesta]').count():await pg.click('[data-a=fecharFesta]')
     S=lambda pg,x:pg.evaluate("()=>{const s=window._t.S,l=s.lango;return "+x+"}")
@@ -91,5 +91,35 @@ async def main():
       await pg.evaluate("()=>{window._t.A.rx=['he']}");await pg.mouse.click(R[0]+R[2]/2-6,R[1]+R[3]*.4);assert await pg.evaluate(on),'toque nele não contou'
       await pg.wait_for_timeout(300);F=await pg.evaluate("()=>{const f=document.querySelector('#fala').getBoundingClientRect(),c=document.querySelector('.cBot').getBoundingClientRect();return [f.top,f.bottom,c.top]}")
       assert F[0]>R[1]+R[3]*.85 and F[1]<=F[2],(F,R);assert await pg.locator('#flu i').count()==6
+    # 0.13: pergunta o jeito de treinar uma vez; exercício por exercício mostra cada um uma vez só
+    pg=await novo();await pg.evaluate("()=>{delete window._t.S.modoT}");await pg.click('[data-a=abre]');n=await S(pg,'1')
+    await pg.click('[data-a=extra][data-v=aq]');await pg.click('[data-a=extra][data-v=al]');assert await S(pg,'s.r.extras')=='nada'
+    await pg.click('[data-a=treinar]');assert 'prefere treinar' in await pg.inner_text('dialog h1');await pg.click('[data-a=modo][data-v=ex]')
+    N=await S(pg,'s.atual.s.itens.length');q=await pg.evaluate("()=>window._t.fila(window._t.S.atual.s).map(x=>x.k)");assert q==['ex']*N,q
+    V=[]
+    for i in range(N):
+      V.append(await H(pg));await pg.click('[data-a=serie]')
+      if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
+      assert not await pg.locator('[data-a=mais15]').count()
+    assert len(set(V))==N and await pg.locator('#fimT').count();await pg.click('[data-a=fOk]');assert await S(pg,'s.hist.at(-1).ok&&s.hist.at(-1).itens.every(i=>i.feito.length===i.series)')
+    await pg.evaluate("()=>window._t.ir('perfil')");await pg.click('[data-a=modo][data-v=serie]');assert await S(pg,'s.modoT')=='serie'
+    # fez menos, deixou para depois e tirou de hoje
+    pg=await novo("{modoT:'ex',r:{...s.r,extras:'nada'}}");await pg.click('[data-a=abre]');await pg.click('[data-a=treinar]');a=await H(pg);await pg.click('[data-a=tpula]');assert not await pg.locator('[data-a=pulaS]').count();await pg.click('[data-a=pulaD]');assert await H(pg)!=a
+    await pg.click('.ajx summary');assert await pg.locator('.ajx[open]').count();await pg.click('[data-a=aju][data-v="sr-"]');await pg.click('[data-a=aju][data-v="rp+"]');await pg.click('[data-a=serie]')
+    if await pg.locator('dialog[open] [data-a=kgN]').count():await pg.click('[data-a=kgN]')
+    assert await S(pg,'s.atual.feito[0].length===s.atual.s.itens[0].series-1&&s.atual.feito[0][0]===s.atual.s.itens[0].alvo+1')
+    await pg.reload();await pg.wait_for_selector('h1');assert await S(pg,'s.atual.s.modo')=='ex'
+    # medidas: escolher, período, registrar com data, gráfico com várias linhas, instruções sem perder o que digitou
+    pg=await novo("{corpo:[{d:'2026-12-01',peso:82,cintura:93}],r:{...s.r}}");await pg.click('nav [data-v=evolucao]');await pg.click('[data-a=escMed]');await pg.click('[data-a=escT][data-v=braco]');await pg.click('[data-a=escF][data-v="1"]');await pg.click('[data-a=escOk]');assert await S(pg,'JSON.stringify(s.reg)')=='{"freq":1,"med":["peso","cintura","braco"]}',await S(pg,'JSON.stringify(s.reg)')
+    await pg.click('[data-a=registro]');assert await pg.locator('[data-m]').count()==3;await pg.fill('#rd','2026-12-20');await pg.fill('[data-m=peso]','81,2');await pg.click('dialog [data-a=info][data-v=braco]');assert 'braço' in await pg.inner_text('dialog h1');await pg.click('[data-a=infoV]');assert await pg.input_value('#rd')=='2026-12-20' and await pg.input_value('[data-m=peso]')=='81,2'
+    await pg.fill('[data-m=cintura]','92');await pg.click('[data-a=registroS]');await limpa(pg);assert await S(pg,"s.corpo.at(-1).d==='2026-12-20'&&s.corpo.at(-1).cintura===92");assert await pg.locator('.lgd div').count()==2;await pg.click('[data-a=met][data-v=peso]');assert not await pg.locator('.lgd').count() and await pg.locator('.gr .gv').count()
+    # data da foto: a escolhida vale, e dá para corrigir
+    await pg.click('[data-a=novaFoto]');await pg.fill('#fd','2026-11-10');px=__import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+    async with pg.expect_file_chooser() as fc:await pg.click('[data-a=gal]')
+    await (await fc.value).set_files({'name':'a.png','mimeType':'image/png','buffer':px});await pg.wait_for_function("()=>window._t.S.fotos.length");await limpa(pg);assert await S(pg,'s.fotos[0].d')=='2026-11-10';await pg.click('[data-a=foto]');await pg.fill('[data-fd]','2026-11-12');await pg.dispatch_event('[data-fd]','change');assert await S(pg,'s.fotos[0].d')=='2026-11-12'
+    # loja: ícones, seção fixa no alto e cada tema com suas cores
+    pg=await novo("{}","{saldo:300,viu:99}");await pg.evaluate("()=>window._t.ir('loja')");await pg.click('[data-a=lojaG][data-v=visual]');assert await pg.locator('.bLg .icg').count()==8 and await pg.locator('.bLs .icg').count()==5;await pg.evaluate("()=>scrollTo(0,700)");await pg.click('[data-a=grupo][data-v=roupa]');assert await pg.evaluate("()=>document.querySelector('.bL').getBoundingClientRect().top")<2
+    await pg.click('nav [data-v=perfil]')
+    for t in('painel','claro','fliper','sertao'):await pg.click(f'[data-a=tema][data-v={t}]');assert await pg.locator('[data-a=corT]').count()>=4;assert await pg.locator('[data-a=corT][aria-pressed=true]').count()==1
     print('v10 ok')
 asyncio.run(main())

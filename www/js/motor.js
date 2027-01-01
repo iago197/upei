@@ -84,7 +84,9 @@ function escolhe(pad,r,t,E,usados,tipo){ // corpo todo: agachamento com barra no
   if(!L.length)return null; const pref=E.prefere&&L.find(e=>e.id===E.prefere[pad]&&(!comPeso(r)||e.peso)), e=pref||melhor(L), x=EX[(E.trocas||{})[e.id]]; if(!x||tem(E.evitar,x.id)||!pode(x,r,t,5))return e; if(!usados.has(x.id))return x; const L2=L.filter(y=>y.id!==e.id); return L2.length?melhor(L2):null}
 const dur=(it)=>{const e=EX[it.id],x=e.tipo==='seg'?it.alvo+(e.lado?6:4):it.alvo*4;return it.series*(x*(e.lado?2:1)+it.desc)};
 function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estado==='vermelho'||t.estado==='fora')return{erro:'bloqueio',t};
-  const min=+r.tempo||20,T=TEMPO[min]||TEMPO[20],obj=r.principal||(r.obj||[])[0]||'saude',D=DOSE[obj]||DOSE.saude,ad=adaptando(r,h),us=new Set(),itens=[];
+  const min=+r.tempo||20,T=[...(TEMPO[min]||TEMPO[20])],semA=['al','nada'].includes(r.extras),semF=['aq','nada'].includes(r.extras),obj=r.principal||(r.obj||[])[0]||'saude',D=DOSE[obj]||DOSE.saude,ad=adaptando(r,h),us=new Set(),itens=[];
+  // sem aquecimento ou alongamento, o tempo deles vai para os exercícios
+  if(semA)T[0]=0;if(semF)T[3]=0;
   const mo=(ids)=>ids.map(i=>EX[i]).filter(e=>pode(e,r,t,5)); let series=Math.min(T[2],D[0]+(min>=90&&D[0]>2?1:0)); const ret=!!E.volta&&(Date.now()-new Date(E.volta+'T12:00'))/DIA<14;if(ad||ret||tipo==='CORE')series=Math.min(series,2); if(op.leve)series=Math.max(1,Math.ceil(series/2)); else if(op.menos)series=Math.max(1,series-1);
   const [lo,hi]=ad&&obj==='forca'?[8,12]:[D[1],D[2]], desc=obj==='forca'?(min>=45?150:min>=30?120:min>=20?75:45):min<=20?T[4]:Math.min(D[3],T[4]);
   let max=obj==='forca'&&min<30?3:T[1]; const cond=['peso','gordura','definir','folego'].some(x=>tem(r.obj,x)||obj===x);
@@ -130,8 +132,8 @@ function sessao(E,tipo,op={}){ const r=E.r,t=triagem(r),h=E.hist||[]; if(t.estad
   if(op.leve&&tipo!=='LEVE')itens.forEach(i=>{i.alvo=Math.max(EX[i.id].tipo==='seg'?10:4,i.alvo-(EX[i.id].tipo==='seg'?5:2));i.poupa=1});
   const pads=new Set(itens.map(i=>EX[i.id].pad)),mao=itens.some(i=>EX[i.id].tags.includes('pun'));
   const apar=T[0]>=3&&tipo!=='LEVE'?mo(['CA10','CA9']).slice(0,1):[];
-  const aq=[...(apar.length?apar.map(e=>({id:e.id,alvo:120})):mo(tipo==='LEVE'?[]:['CA1','CA2']).slice(0,1).map(e=>({id:e.id,alvo:60}))),...(tipo==='LEVE'?[]:mo([...(mao?['MO5']:[]),'MO1',...(pads.has('JO')||pads.has('PA')?['MO3']:[]),'MO2','MO4']).slice(0,Math.max(1,T[0]*2-(apar.length?4:2))).map(e=>({id:e.id,alvo:30})))];
-  const fi=mo([...(pads.has('EH')?['MO7']:[]),...(pads.has('JO')?['MO6']:[]),'MO8']).slice(0,Math.max(0,Math.min(3,T[3]*2))).map(e=>({id:e.id,alvo:30}));
+  const aq=semA?[]:[...(apar.length?apar.map(e=>({id:e.id,alvo:120})):mo(tipo==='LEVE'?[]:['CA1','CA2']).slice(0,1).map(e=>({id:e.id,alvo:60}))),...(tipo==='LEVE'?[]:mo([...(mao?['MO5']:[]),'MO1',...(pads.has('JO')||pads.has('PA')?['MO3']:[]),'MO2','MO4']).slice(0,Math.max(1,T[0]*2-(apar.length?4:2))).map(e=>({id:e.id,alvo:30})))];
+  const fi=semF?[]:mo([...(pads.has('EH')?['MO7']:[]),...(pads.has('JO')?['MO6']:[]),'MO8']).slice(0,Math.max(0,Math.min(3,T[3]*2))).map(e=>({id:e.id,alvo:30}));
   const s={tipo,nome:NOME[tipo],aq,itens,fi,t}; s.pedido=min;s.adapta=ad; s.min=Math.max(5,Math.round((aq.concat(fi).reduce((x,i)=>x+i.alvo+5,0)+itens.reduce((x,i)=>x+dur(i),0))/60)); s.curto=tipo!=='LEVE'&&tipo!=='CORE'&&!op.leve&&!op.menos&&s.min<min*.8; return s}
 // "Seu plano, e por quê": as decisões do app em frases curtas
 function plano(E){const r=E.r,t=triagem(r),L=[],w=Object.values(semana(r,E.nivel)),n=w.filter(x=>x!=='LEVE').length,lv=w.length-n,o=r.principal||(r.obj||[])[0]||'saude',D=DOSE[o]||DOSE.saude,ad=adaptando(r,E.hist||[]),dv=w.some(x=>['EMP','PUX'].includes(x))?'empurrar, puxar e pernas':w.includes('SUP')?'parte de cima e parte de baixo':'corpo todo',p=(a,b)=>L.push({t:a,x:b});

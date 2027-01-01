@@ -14,7 +14,7 @@ treinos:['Treinos',[
  {s:'.tr[data-a=abre]',t:'Seus treinos',x:'Cada cartão mostra os dias, o tempo, o nível e os músculos. Toque para ver os exercícios.'},
  {s:'#app [data-v=dias]',t:'Mude quando quiser',x:'Os dias e o tempo podem ser trocados aqui, e o treino se ajusta.'},
  {v:'previa',s:'.lin[data-t]',t:'Ver e trocar exercícios',x:'Toque em um exercício para ver a animação, o passo a passo e três opções de troca.'},
- {v:'previa',t:'Durante o treino',x:'Os cronômetros só começam quando você toca em Iniciar. Se algo doer ou você passar mal, use "Dor ou mal-estar", no alto da tela.'}]],
+ {v:'previa',t:'Durante o treino',x:'Você escolhe entre marcar exercício por exercício ou série por série. Os cronômetros só começam quando você toca em Iniciar. Se algo doer ou você passar mal, use "Dor ou mal-estar", no alto da tela.'}]],
 lango:['Upalango',[
  {t:'O cantinho do Upalango',x:'Enfeite este espaço como quiser. Cada treino do seu plano faz o Upalango evoluir, e ele nunca volta atrás. Toque nele para ver as reações.'},
  {s:'.dist',t:'Nível e visual',x:'O distintivo mostra o seu nível. Toque nele para escolher qual fase liberada quer ver.'},
