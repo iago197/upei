@@ -618,3 +618,19 @@ Revisão geral pelas equipes. Tudo abaixo é julgamento da equipe e precisa ser 
 **Aquecimento e alongamento.** São opcionais. Quando desligados, os minutos deles vão para os exercícios, dentro do tempo pedido.
 
 **Medidas.** Os pontos de medição seguem descrições usuais de antropometria: cintura no meio do caminho entre a última costela e o osso do quadril, abdômen no umbigo, quadril na parte mais larga.
+
+### 4.11 Versão 0.14, várias rotinas [J]
+
+Julgamento da equipe, a ser conferido por profissional de educação física.
+
+**Quem manda.** Com duas ou mais rotinas de força, a que usa pesos é a principal. Sem diferença de pesos, vale a ordem da lista. As outras complementam.
+
+**Limite por músculo.** As rotinas de força dividem o mesmo teto de 16 séries por semana. A principal usa até 12, e o resto fica para a que complementa.
+
+**No mesmo dia.** A rotina que complementa não treina músculo que a principal já treina naquele dia. Se a pessoa treinou fora do previsto, os músculos feitos hoje também saem.
+
+**Dias leves.** Sem músculo livre suficiente, o dia vira leve. Se as rotinas somam sete dias de esforço, um deles vira leve.
+
+**Meta.** É escolhida em dias, de 1 a 7. Cada dia conta uma vez, com uma rotina, com duas ou com uma atividade.
+
+**Atividades.** Corrida, ciclismo, natação e outras são só registro. Contam a partir de 10 minutos e não entram no limite por músculo.

@@ -23,7 +23,7 @@ G.NATIVO={
  // um aviso por data, pelas próximas 4 semanas. Refeito ao abrir o app e depois de cada treino, então pula o que já foi feito.
  // pede = pode mostrar o pedido de permissão do Android
  async lembretes(r,reg,o={}){ const L=pl('LocalNotifications');if(!cap()||!L)return'web'; const p=await L.getPending(),v=p.notifications.filter(n=>n.id!==300);if(v.length)await L.cancel({notifications:v.map(n=>({id:n.id}))});
-   const N=this.datas(r,reg,o.pula),fim=async()=>(await L.checkPermissions()).display;if(!N.length)return'desligado'; let q=await fim();if(q==='prompt'||(o.pede&&q!=='granted'))q=(await L.requestPermissions()).display;if(q!=='granted')return'negado';
+   const N=this.datas(r,reg,o.pula).concat(...(o.mais||[]).map((x,i)=>this.datas(x.r,null,x.pula).map(n=>({...n,id:n.id+300+i*40,title:n.title==='Hora do treino'?`Hora do treino: ${x.nome}`:n.title})))),fim=async()=>(await L.checkPermissions()).display;if(!N.length)return'desligado'; let q=await fim();if(q==='prompt'||(o.pede&&q!=='granted'))q=(await L.requestPermissions()).display;if(q!=='granted')return'negado';
    await L.createChannel({id:'treino',name:'Lembretes',importance:4}); await L.schedule({notifications:N}); return'ok'},
  datas(r,reg,pula=()=>false,ag=new Date()){const N=[],iso=G.MOTOR.iso;if(r&&r.lembrete&&r.lembrete!=='nao'&&r.hora&&(r.dias||[]).length){const[h,m]=r.hora.split(':').map(Number),ant=+r.lembrete;let ul=4;
     for(let i=0;i<=28;i++){const d=new Date(ag.getFullYear(),ag.getMonth(),ag.getDate()+i,h,m);if(!r.dias.includes((d.getDay()+6)%7+1)||pula(iso(d)))continue;const at=new Date(d-ant*6e4);if(at<=ag)continue;

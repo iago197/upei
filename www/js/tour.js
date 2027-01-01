@@ -10,6 +10,8 @@ inicio:['Início',[
 treinos:['Treinos',[
  {s:'.eqb',t:'Equipamentos',x:'Conte com o que vai treinar. Há listas prontas, de academia completa a nenhum equipamento.'},
  {s:'.rapb',t:'Treino rápido',x:'Não deu para ir à academia? Escolha o tempo, e eu monto um treino sem aparelhos na hora.'},
+ {s:'#app [data-a=rotinas]',t:'Rotinas',x:'Dá para ter até cinco, como academia e casa, cada uma com seus dias. Elas dividem o limite de cada músculo, e o dia conta uma vez só.'},
+ {s:'#app [data-a=atvEsc]',t:'Outras atividades',x:'Correu, pedalou ou nadou? Anote aqui, e o dia entra na sua meta.'},
  {s:'.todb',t:'Todos os exercícios',x:'Procure qualquer exercício e veja a animação e o passo a passo.'},
  {s:'.tr[data-a=abre]',t:'Seus treinos',x:'Cada cartão mostra os dias, o tempo, o nível e os músculos. Toque para ver os exercícios.'},
  {s:'#app [data-v=dias]',t:'Mude quando quiser',x:'Os dias e o tempo podem ser trocados aqui, e o treino se ajusta.'},

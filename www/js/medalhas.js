@@ -12,11 +12,11 @@ function corridas(L,passo,ponte=()=>0,hoje){let m=0,c=0,ant=null;const liga=(a,b
  for(const d of[...new Set(L)].sort()){c=ant&&liga(ant,d)?c+1:1;m=Math.max(m,c);ant=d}return[m,hoje&&ant&&ant<hoje&&!liga(ant,hoje)?0:c]}
 const corrida=(L,p,q)=>corridas(L,p,q)[0];
 function valores(S){const l=S.lango,ok=S.hist.filter(h=>h.ok),it=S.hist.flatMap(h=>h.itens||[]),fez=i=>(i.feito||[]).some(x=>x>0),c=Object.keys(l.pg).filter(k=>k[0]==='c').map(k=>k.slice(1)),tem=ids=>it.some(i=>ids.includes(i.id)&&fez(i));
- return{treinos:ok.length,semanas:Object.keys(l.sem).length,seguidas:corrida(Object.keys(l.sem),7,perdoa(S)),checkins:c.length,cseguidos:corrida(c,1,x=>(S.protegidas||{})[seg(x)]),registros:new Set([...(S.corpo||[]),...(S.fotos||[])].map(x=>seg(x.d))).size,itens:l.tem.length,minutos:ok.reduce((a,h)=>a+(h.min||0),0),series:it.reduce((a,i)=>a+(i.feito||[]).filter(x=>x>0).length,0),variedade:new Set(it.filter(fez).map(i=>i.id)).size,subidas:S.subiu||0,missoes:l.misN||0,pesitos:Object.values(l.pg).reduce((a,b)=>a+b,0),
+ const at=(S.atv||[]).filter(x=>x.ok);return{treinos:S.metaS?new Set([...ok,...at].map(h=>h.d)).size:ok.length,semanas:Object.keys(l.sem).length,seguidas:corrida(Object.keys(l.sem),7,perdoa(S)),checkins:c.length,cseguidos:corrida(c,1,x=>(S.protegidas||{})[seg(x)]),registros:new Set([...(S.corpo||[]),...(S.fotos||[])].map(x=>seg(x.d))).size,itens:l.tem.length,minutos:ok.concat(at).reduce((a,h)=>a+(h.min||0),0),series:it.reduce((a,i)=>a+(i.feito||[]).filter(x=>x>0).length,0),variedade:new Set(it.filter(fez).map(i=>i.id)).size,subidas:S.subiu||0,missoes:l.misN||0,pesitos:Object.values(l.pg).reduce((a,b)=>a+b,0),
  estreia:+(ok.length>0),flexao:+tem(['EH5']),barra:+tem(['PV7','PV8']),pistol:+tem(['JO8']),volta:+ok.some((h,i)=>i&&ms(h.d)-ms(ok[i-1].d)>=14*DIA)}}
 const atualCk=(S,hoje)=>corridas(Object.keys(S.lango.pg).filter(k=>k[0]==='c').map(k=>k.slice(1)),1,x=>(S.protegidas||{})[seg(x)],hoje)[1];
 // com 1 ou 2 treinos por semana, uma semana incompleta a cada quatro não quebra o Embalo (com 3 ou mais, já cabe uma falta na semana)
-const perdoa=S=>{let u=null;return x=>{if((S.protegidas||{})[x])return true;if(((S.r||{}).dias||[]).length>2||(u&&ms(x)-ms(u)<28*DIA))return false;u=x;return true}};
+const perdoa=S=>{let u=null;return x=>{if((S.protegidas||{})[x])return true;if((S.metaS||((S.r||{}).dias||[]).length)>2||(u&&ms(x)-ms(u)<28*DIA))return false;u=x;return true}};
 const nivel=(v,m)=>m.filter(x=>v>=x).length;
 // entrega as medalhas novas e os pesitos delas; cada uma só uma vez
 function confere(S){const l=S.lango,v=valores(S),novas=[];l.med=l.med||{};
